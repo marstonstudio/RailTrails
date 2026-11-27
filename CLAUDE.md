@@ -42,7 +42,7 @@ In local dev, `BUILD_SHA` is empty, so the badge shows "Local dev build" — tha
 
 ## Trail data (`NEARBY_TRAILS` in index.html)
 
-Hardcoded array of 100+ trails (115 as of `n115` Coastal Trails Network — Amesbury/Salisbury, added 2026-08-14). IDs are non-contiguous (`n1`–`n60` from the original set, `n61`+ appended over time as trails were added — new additions should just use the next unused `n` number, not renumber existing entries). Originally scoped to rail-trails only, but that's no longer a requirement — any safe, primarily car-free, mostly paved/gravel multi-use path ≥5 miles within ~100 miles of Concord is in scope (e.g. `n106` Charles River Bike Path, `n107` Neponset River Greenway, `n108` Cape Cod Canal Bikeway — none are former rail corridors). Each entry:
+Hardcoded array of 100+ trails (120 as of `n121` Phoenix Rail Trail — Fairhaven/Mattapoisett, added 2026-11-27). IDs are non-contiguous (`n1`–`n60` from the original set, `n61`+ appended over time as trails were added — new additions should just use the next unused `n` number, not renumber existing entries. **Find it with `grep -oE "id:'n[0-9]+'" public/index.html | grep -oE '[0-9]+' | sort -n | tail -1` and check `... | uniq -d` is empty afterwards** — array order is by distance, not id, and a reused id silently overwrites another trail's geometry file (happened 2026-11-27: Phoenix was first given `n120`, already Independence Greenway). Originally scoped to rail-trails only, but that's no longer a requirement — any safe, primarily car-free, mostly paved/gravel multi-use path ≥5 miles within ~100 miles of Concord is in scope (e.g. `n106` Charles River Bike Path, `n107` Neponset River Greenway, `n108` Cape Cod Canal Bikeway — none are former rail corridors). Each entry:
 
 ```js
 {
@@ -355,6 +355,17 @@ The project was moved from `/Users/jmarston/Claude/Projects/RailTrails` to `/Use
 - **macOS Local Network privacy**: a Python binary must be individually allowed (System Settings → Privacy & Security → Local Network) before it can reach LAN hosts like `ugreen.local`; without it, `urllib` gets `No route to host` while `curl` works fine. After granting, `.venv/bin/python` worked; the system Homebrew `python3` still didn't. Using `curl` for NAS calls avoids the issue.
 - **SSH**: GitHub remote is SSH (`git@github.com:marstonstudio/rail-trail-tracker.git`; `github.com`'s host key must be in `~/.ssh/known_hosts`). NAS: `ssh yam@ugreen.local` (also a `ugreen` alias by IP). `scp` is broken on this NAS — use `ssh ... 'tar -cf - ...' | tar -xf -`.
 - **Reviewing ambiguous geometry one trail at a time**: a throwaway Leaflet page in `.scratch/review/` (`index.html` + a generated `data.js` embedding both versions) served by a temporary `.claude/launch.json` entry running `python3 -m http.server <port> --directory .scratch/review`, with each side in a different colour (thick underneath / thin on top so one-sided stretches show), per-trail Keep-local / Keep-NAS buttons and a "toggle merged" layer. Revert the `launch.json` entry afterwards (`.claude/launch.json` *is* tracked). Describe each trail's difference in words first (segments, points, miles, where each side is unique), then discuss before deciding.
+
+## OSM watchlist (potential changes to re-check periodically)
+
+Things that are mapped or reported but not yet confirmed. Check these against Overpass (and the newsletter / MassTrails sources) every so often — e.g. whenever a new `penna/` newsletter is processed — and update the entry or remove it once settled. Unbuilt or unconfirmed path should not be added to geometry (see the `n100` Hudson–Berlin lesson above).
+
+| Item | What to look for | Last checked |
+|---|---|---|
+| `n48` Farmington Canal Heritage Trail, Southington → Plainville CT | ~1.3 mi `highway=cycleway` asphalt (41.621–41.640, -72.876) **added** 2026-11-27 on the user's call, though not confirmed open. Verify it is open/built (and trim if not); watch for further OSM extension north into the Plainville gap (Nov 2025 NHNCG report: Plainville 0 of 5.3 mi, Southington 5.9 of 6.6 mi, completion ~2030). New Haven segments (due late 2026) — three ~0.1 mi bits near 41.310–41.311, -72.92 were left out. | 2026-11-27 |
+| Southampton Greenway (not tracked) | MassDOT design hearing 2026-12-15 (project 613484), 3.9 mi, unbuilt. Add once built. | 2026-11-27 |
+| `n105` Belchertown Greenway middle gap (~42.266–42.285, apparently MCRT section 1C, MassDOT project 612245, funded for construction) | Trail lines **removed** here 2026-11-27 (no named OSM trail; only the on-road line remains). Add back once built/mapped. Southern piece appears to be gap-study section 1D (unimproved dirt). | 2026-11-27 |
+| Belmont Community Path (not tracked) | Right-of-way approved 2026-08-10; now a MassDOT construction project, unbuilt. | 2026-11-27 |
 
 ## Data migration
 
