@@ -6,6 +6,5 @@ node_modules/
 /data/
 /.scratch/
 /trail-geometry-seed/
-/penna/
-/masstrails-grants/
+/sources/
 .env
