@@ -2,7 +2,7 @@
 
 ## What this is
 
-A single-page web app for tracking bicycle rides on rail trails. Users import Garmin `.fit` files, which get matched to a curated list of nearby trails via GPS overlap scoring. Rides are persisted server-side in a JSON file. The app is self-hosted on a NAS (a UGREEN unit at `ugreen.local` running Debian under UGOS — not a Synology, despite older notes) via Docker.
+A single-page web app for tracking bicycle rides on rail trails. Users import Garmin `.fit` files, which get matched to a curated list of nearby trails by matching OSM way names near the GPS track. Rides are persisted server-side in a JSON file. The app is self-hosted on a NAS (a UGREEN unit at `ugreen.local` running Debian under UGOS — not a Synology, despite older notes) via Docker.
 
 ## Stack
 
@@ -17,7 +17,7 @@ A single-page web app for tracking bicycle rides on rail trails. Users import Ga
 
 ```
 server.js                          Express server + build metadata stamping
-public/index.html                  Entire frontend (HTML + CSS + JS, ~2500 lines)
+public/index.html                  Entire frontend (HTML + CSS + JS, ~4700 lines)
 public/manifest.json               PWA manifest (name, icons, theme colors, standalone display)
 public/sw.js                       Service worker — app-shell/API caching + offline map-tile downloads
 public/icons/                      Generated app icons (192/512/maskable/apple-touch)
@@ -71,6 +71,8 @@ The divider is inserted automatically by `renderNearby()` the first time it hits
 
 Minimum trail length for inclusion is 2.5 miles, with rare manual exceptions for well-known short spurs (e.g. Whitney Spur Rail Trail, 1.6 mi) or trails otherwise worth including despite falling under whatever length bar applies (e.g. `n110` Battle Road Trail, 4.9 mi, just under the newer ≥5mi non-rail-trail bar, kept anyway as the closest good trail to the user's home; `n111` Yankee Doodle Bike Path, 4 mi and still under construction as of 2026, added anyway per explicit user request — its `desc` notes it may not be rideable/mappable yet).
 
+Inclusion is judged only on length, car-free, and paved/gravel suitability for a hybrid bike; rail heritage is irrelevant, and the user does not want mountain-bike terrain (e.g. Middlesex Fells was excluded). Candidates passed on as not yet built enough, worth revisiting: Border to Boston (on-road gaps), BWALT, Rabbit Run (Athol), New Haven Shoreline Greenway.
+
 The Mass Central Rail Trail is tracked as multiple separate entries (`n98`–`n105`, prefixed "Mass Central RT — ...") rather than one single trail, since it's actually many independently-built, non-contiguous rideable sections. The Norwottuck Branch section is tracked separately under its own historical name/id (`n49`) rather than under the Mass Central RT prefix.
 
 **Nearby tab filters**: surface filter chips (Paved, Gravel, etc.) plus "On Map" and "Unridden" chips that sit right after "All", styled identically but each toggling independently — any combination of a surface filter, "On Map", and "Unridden" can be active at once, since they filter different dimensions. The filter chip row itself is collapsed behind a "🔍 Filters ▸" toggle button (`toggleFiltersExpanded()`, `filtersExpanded` state) rather than always visible, to save vertical space in the sidebar.
@@ -83,7 +85,7 @@ The Mass Central Rail Trail is tracked as multiple separate entries (`n98`–`n1
 
 Parking pins are plotted directly on the main map as their own square "P" markers (`parkingIcon()`/`addParkingMarkersForTrail()`), but stay hidden until that specific trail is clicked — either directly on the map (its dot/line, or a ridden trail's green line) or via its Nearby card — via a `popupopen` listener on each trail's layer calling `revealParkingForTrail(id)` (also called directly from `focusNearby()` since a ridden trail's card click routes through `focusRidden()` instead of opening the nearby-marker popup). Once revealed, a trail's pins stay visible for the rest of the session (`revealedParkingTrailIds`, session-only — a page refresh hides them again); `parkingMarkersByTrail` guards against adding the same trail's pins twice. Clicking a pin pops up the lot address, trail name, and the same Apple Maps directions link.
 
-As of this writing 103 of 104 trails have real parking data (only `n06` Wakefield-Lynnfield Rail Trail is excluded — it isn't open to the public yet per official sources). All spots were sourced from official trail/town/state sites and geocoded via OSM Nominatim, never fabricated; when a query returned an implausible match (e.g. wrong state/region), a more specific query was used or a town-center fallback was substituted with a note in the entry's `name`. Filling in the remaining trail (`n06`) once it opens, and periodically re-verifying stale addresses, is ongoing maintenance rather than a one-shot migration.
+As of 2026-12-24, 119 of 122 trails have parking (missing: `n06`, `n111`, `n114`). All spots were sourced from official trail/town/state sites and geocoded via OSM Nominatim, never fabricated; when a query returned an implausible match (e.g. wrong state/region), a more specific query was used or a town-center fallback was substituted with a note in the entry's `name`. Filling in the remaining trail (`n06`) once it opens, and periodically re-verifying stale addresses, is ongoing maintenance rather than a one-shot migration.
 
 **Map tiles**: both the main map and the match-picker map use CartoDB Voyager tiles (`basemaps.cartocdn.com/rastertiles/voyager`), not stock OpenStreetMap raster tiles — Voyager keeps street names/road network visible but doesn't bake in highway route-shield numbers (I-190, MA-2, etc.) the way stock OSM tiles do. The main map's attribution control has its Leaflet-branding prefix (the "Leaflet |" text + flag icon) hidden via `map.attributionControl.setPrefix(false)` — that's just Leaflet's own optional self-promotion, not required; the OpenStreetMap/CARTO attribution text stays, since their tile usage terms do require it.
 
@@ -126,7 +128,7 @@ The matching loop checks `[t.name, ...(t.osmNames || [])]` for each trail.
 | `POST` | `/api/trail-geometry/:id` | Caches one trail's fetched line geometry under `<data-dir>/trail-geometry/<id>.json` |
 | `GET` | `/api/ignored-trails` | Returns the array of trail ids the user has marked "ignored" (excluded from the fetch queue forever) |
 | `POST` | `/api/ignored-trails` | Saves the full ignored-ids array (body: JSON array), mirrors the `rides.json` full-overwrite pattern |
-| `GET` | `/api/trail-fetch-failures` | Returns `{ [trailId]: { count, lastFailedAt } }` — persisted not-found retry counts (see Queue tab below) |
+| `GET` | `/api/trail-fetch-failures` | Returns `{ [trailId]: { count, lastFailedAt } }` — persisted not-found retry counts (see "Not-found retry cap" below) |
 | `POST` | `/api/trail-fetch-failures` | Saves the full failure-counts object (body: JSON object), full overwrite |
 | `GET` | `*` | Catch-all → serves `index.html` (see dev-vs-prod note below) |
 
@@ -146,7 +148,7 @@ Fetching a trail's real path from Overpass is slow (sequential, one request per 
 
 **Check the NAS before changing anything (standing rule, 2026-11-27)**: before editing trail geometry or adding a trail locally, fetch both `/api/trail-geometry` responses and compare *full content* (the one known harmless difference is an extra `source` field on local `n06`). If anything else differs, stop and agree with the user which side is right before editing. For a new trail, also confirm the id has no geometry on either side. If the NAS is unreachable, say so first. Checking is read-only; writing to the NAS still needs the user's go-ahead.
 
-**Drift between local dev and the NAS is a real, recurring failure mode** — because geometry is POSTed to each environment separately (never via git), it's easy to fix/improve a trail in one place and forget the other, and the two silently diverge with no error surfaced anywhere (both sides still report a matching `version`, so neither is treated as stale). Caught once already (2026-08, `n106` Charles River Bike Path/Greenway had 3491 points locally vs. 160 on the NAS — a rider couldn't find the trail on the deployed app at all). Worth periodically running a bulk diff — fetch both `/api/trail-geometry` endpoints, compare total point counts per trail id — rather than assuming a trail is fine just because its geometry exists somewhere; when they disagree, sync whichever side has *more* points (checked once, that direction isn't always "local wins" — a couple of trails had the NAS ahead, from geometry pushed live and never pulled back down locally).
+**Drift between local dev and the NAS is a real, recurring failure mode** — because geometry is POSTed to each environment separately (never via git), it's easy to fix/improve a trail in one place and forget the other, and the two silently diverge with no error surfaced anywhere (both sides still report a matching `version`, so neither is treated as stale). Caught once already (2026-08, `n106` Charles River Bike Path/Greenway had 3491 points locally vs. 160 on the NAS — a rider couldn't find the trail on the deployed app at all). Worth periodically running a bulk diff — fetch both `/api/trail-geometry` endpoints, compare total point counts per trail id — rather than assuming a trail is fine just because its geometry exists somewhere; when they disagree, do **not** assume the side with more points is right (see the 2026-11-20 review below) — work out why, and agree with the user.
 
 **2026-11-20 drift review (after moving to a new machine)**: 18 of 119 trails differed, and *more points was the wrong test* for several. The NAS had been bulk-overwritten on 2026-08-30 19:50 (16 files share that exact mtime — `ssh yam@ugreen.local 'stat -c "%n %Y" /volume1/docker/rail-trail-tracker/data/trail-geometry/*.json'` vs `stat -f "%N %m"` locally is the quick way to spot it) with older, fragmented Overpass data, undoing the TrailLink and hand-curated work. Reading the NAS version as "more segments/points = more complete" would have been wrong in e.g. `n99` (53 fragments / 12 mi for a 3 mi trail: pre-fix contamination from neighbouring `n98`/`n100`) and `n100` (NAS still carried the removed design-only Hudson–Berlin stretch). Better checks: compare *miles* against the declared `miles`, check how many of each side's points lie within ~30 m of the other (a side whose points are mostly *not* on the other is carrying extra or wrong stuff), and match each side against the dated backups in `.scratch/`. Outcome: local was authoritative for 17 trails; `n110` Battle Road was a genuine merge (each side lacked the other's end) done by keeping all local segments plus the NAS runs >30 m from the local line. NAS was backed up first (`tar` over ssh → `.scratch/nas-backup-YYYYMMDD/`), then the 18 files were POSTed, then both `/api/trail-geometry` responses were compared for full content equality (only `n06` differs, by a harmless `source` field). The cause of the 08-30 overwrite was deliberately not investigated.
 
@@ -194,7 +196,7 @@ Same page also exposes real parking-lot markers as `window.trailPkgMarkers` (an 
 
 **Rate-limiting vs. genuine not-found**: `fetchTrailPolylineDirectAttempt()` classifies every failure as either transient (`rateLimited: true` — retried, doesn't count against anything) or a genuine not-found. Any non-2xx HTTP response (429, but also 5xx/504 Overpass throws when overloaded) and a client-side `AbortError` from `OVERPASS_TIMEOUT_MS` (12s) are both treated as transient — a timeout usually just means Overpass was too slow to answer, not that the trail has no data. Only a clean 200 response with no matching-enough OSM way counts as a real not-found.
 
-**Not-found retry cap**: genuine not-founds are tracked server-side in `trail-fetch-failures.json` as `{ [trailId]: { count, lastFailedAt } }`. After `MAX_AUTO_RETRIES` (3) consecutive genuine not-founds, the background loop and bulk "Retry all rate-limited" stop touching that trail automatically — a manual "Retry" click in the Queue tab always still works and resets the count. Rate-limited failures never count against this cap. `getTrailQueueStatus()` explicitly checks `autoRetryExhausted()` before falling back to `'pending'` — without this, a trail that exhausted its cap in a *previous* session (and therefore never gets a live session status set, since the background loop skips it outright rather than attempting and recording a status) would misleadingly show as "waiting in queue" forever instead of surfacing as `'not-found'`.
+**Not-found retry cap**: genuine not-founds are tracked server-side in `trail-fetch-failures.json` as `{ [trailId]: { count, lastFailedAt } }`. After `MAX_AUTO_RETRIES` (3) consecutive genuine not-founds, (historical: the background loop and Queue tab described here were removed; only ride-import matching fetches now) the trail is no longer retried automatically and resets the count. Rate-limited failures never count against this cap. `getTrailQueueStatus()` explicitly checks `autoRetryExhausted()` before falling back to `'pending'` — without this, a trail that exhausted its cap in a *previous* session (and therefore never gets a live session status set, since the background loop skips it outright rather than attempting and recording a status) would misleadingly show as "waiting in queue" forever instead of surfacing as `'not-found'`.
 
 **Ignored trails**: `ignoredTrailIds` (hydrated from `ignored-trails.json`) lets a trail be permanently excluded from the background fetch loop. `fetchTrailPolylineDirect()` checks it at its single choke point. No in-app UI to toggle this (see below) — set directly via `POST /api/ignored-trails` when needed.
 
@@ -221,6 +223,24 @@ Same page also exposes real parking-lot markers as `window.trailPkgMarkers` (an 
 
 **Auditing trails against current OSM**: per trail, query ways by name **and** `highway=cycleway` **and** `railway~abandoned|disused` in the cached bbox. Name filters need loose alternatives (`Cheshire` not `Cheshire Rail Trail South`; `Central Rail|Central Mass` catches "Massachusetts Central Rail Trail", which `Mass Central` does not) — a too-narrow filter makes a good cached line look "off OSM". Overpass 502s are common; space requests ~18s and retry after 60s. Compare both directions at ~30–40m on densified points: cached-not-on-OSM suggests stray/road geometry, OSM-not-in-any-trail suggests a missing piece. Also compare cached miles with declared `miles`: a large excess meant two entries each holding the whole corridor (`n24`/`n34` Cheshire), stacked duplicate pulls (`n105`) or unclassified road route (`n104`). Review the fixes one trail at a time with the user (see "Reviewing ambiguous geometry" below).
 
+## Processing lead sources and trail changes
+
+The routine for a new newsletter, email or news item:
+1. File it under `sources/<source>/`, extract the text and resolve its links.
+2. Compare what it reports with the cached geometry: query OSM around the spot and flag ways more than ~40 m from every trail's line. A name match alone proves nothing.
+3. Write findings to that source's `DIGEST.md`; put unconfirmed items in the OSM watchlist below.
+4. Show the user any candidate piece on a map (existing line vs. new) with a recommendation. Change nothing until they say so.
+5. Then: check NAS matches local, keep `before`/`after` copies in `.scratch/`, POST to both, compare both again, look at it in the app.
+
+Judgement rules settled so far:
+- Add only built, open path. Funded, designed or `highway=proposed` is watchlist material (exception: `n111`, on request).
+- Where a real trail has opened, it replaces the on-road connector that stood in for it.
+- A short side access path off a line that already runs through is left out.
+- A newly opened rail-with-trail may not be in OSM yet; the adjacent `railway` way can stand in (`n123`), noted on the watchlist.
+- The user's own ride or local knowledge outranks map sources.
+
+**Overpass trouble**: on repeated 502/504, try `overpass.kumi.systems` or `overpass.private.coffee` and check the body starts with `{` (a 200 can be an error page); for a small area `api.openstreetmap.org/api/0.6/map?bbox=...` also works. `curl --retry 5 --retry-delay 60 --retry-all-errors` rides out short outages.
+
 ## Per-trail investigation prompt (formerly the Queue tab)
 
 There used to be a "📡 Queue" tab giving live visibility into the background Overpass fetch pipeline (pause/resume, per-trail retry/ignore, a rate-limit banner with live Overpass slot counts, a "copy investigation prompt" for all not-found trails at once). It was removed once trail geometry became committed static data (see "Trail geometry cache" above) — once a trail's path is seeded, the app never touches Overpass for it again, so there's nothing live to monitor for the vast majority of trails, and managing Overpass rate-limiting/retries is now a development-time concern (mine), not something the deployed app needs to expose to every visitor.
@@ -239,7 +259,7 @@ docker compose -f /volume1/docker/rail-trail-tracker/docker-compose.yaml up -d
 docker image prune -f
 ```
 
-The actual compose file on the NAS lives at `/volume1/docker/rail-trail-tracker/docker-compose.yaml` (not the repo root) — it's a copy of `docker-compose.nas.yml`, kept in sync manually. Data volume is `/volume1/docker/rail-trail-tracker/data:/data`. Env var is `RIDES_FILE` (not `DATA_FILE`); healthcheck hits `/api/rides` (not `/api/trails`).
+The actual compose file on the NAS lives at `/volume1/docker/rail-trail-tracker/docker-compose.yaml` (not the repo root) — it's a copy of `docker-compose.nas.yml`, kept in sync manually. Data volume is `/volume1/docker/rail-trail-tracker/data:/data`. The NAS copy also starts with `name: bike` (the UGOS UI project name; the repo file lacks it — keep that line when copying, or pass `-p bike`). Env var is `RIDES_FILE` (not `DATA_FILE`); healthcheck hits `/api/rides` (not `/api/trails`).
 
 **Container-name-conflict gotcha**: `docker compose up -d` can fail with `Conflict. The container name "/rail-trail-tracker" is already in use` even right after a successful `docker pull` — this happens when the running container isn't tracked as belonging to this compose project (e.g. it was started manually at some point). Fix: `docker stop rail-trail-tracker && docker rm rail-trail-tracker` first, then `docker compose up -d` recreates it cleanly. Safe — ride/trail data lives on the separate bind-mounted `/data` volume, not in the container itself.
 
@@ -263,7 +283,7 @@ npm run dev        # node --watch server.js
 
 ## HTTPS access via Tailscale (for iOS Geolocation)
 
-The app is normally served over plain HTTP (`http://ugreen.local:3000`), which blocks browser APIs that require a secure origin — notably `navigator.geolocation.watchPosition`, needed for a planned live-GPS-on-map feature (see below). Rather than reworking the deployment (S3/CloudFront + ACM cert, or a serverless rewrite), the NAS runs Tailscale to get a tailnet-scoped HTTPS URL with zero app/backend changes.
+The app is normally served over plain HTTP (`http://ugreen.local:3000`), which blocks browser APIs that require a secure origin — notably `navigator.geolocation.watchPosition`, needed for Ride Mode's live GPS (see below). Rather than reworking the deployment (S3/CloudFront + ACM cert, or a serverless rewrite), the NAS runs Tailscale to get a tailnet-scoped HTTPS URL with zero app/backend changes.
 
 **Setup**: Tailscale runs in its own Docker container/project on the NAS (`tailscale`, separate from the app's `bike` project — not merged into the same compose file):
 
@@ -388,6 +408,10 @@ Things that are mapped or reported but not yet confirmed. Check these against Ov
 | Mill River Greenway, Williamsburg → Northampton (not tracked, 2.4 mi) | Work began Oct 2026, just under the length bar. | 2026-12-11 |
 | `n123` Conway Branch Rail Trail — Ossipee Link | Added 2026-12-12 (opened 11-20). The path is not in OSM yet, so the cached line is the adjacent rail (`railway=disused`) from Moultonville Rd to Route 16, 2.76 mi. Replace with the path's own line once mapped. First phase of a planned 21 mi to Conway; extend as built. | 2026-12-12 |
 | `n115` Coastal Trails Network | Amesbury Riverwalk Connector to the Ghost Trail (breaks ground 2027; would replace a road connector). Route 1 Salisbury 2.5 mi sidepath linking to the Marsh and Ghost Trails expected 2027. | 2026-12-23 |
+| `n102` road connector vs. `n103` | The 5.7 mi on-road segment predates the Sept 2026 Barre Plains–New Braintree trail; about 30% of it now runs within 0.5 mi of `n103`'s trail. Trim that part (not yet reviewed with the user). | 2026-12-24 |
+| `n103` parking (New Braintree Depot) | The pin is 2.2 mi from the trail line; find a closer trailhead. | 2026-12-24 |
+| `n62` Danvers Rail Trail length | Declared 2.6 mi, cached 5.1 (4.1 Danvers + 0.7 Wenham per OSM). Declared figure looks wrong. | 2026-12-24 |
+| Ware River Rail Trail north of Barre (~8.8 mi in OSM, not tracked) | Possible addition; open status and surface not checked. | 2026-12-11 |
 | `n101` Mass Central RT — Rutland-Holden line | Review **deferred** by the user (2026-12-07); don't change without asking. Cached 19.7 mi vs declared 4; its first 8.7 mi segment overlaps `n102` for about 62%, and ~25% of the line wasn't on the OSM ways queried. | 2026-12-07 |
 
 ## Data migration
