@@ -378,15 +378,16 @@ Things that are mapped or reported but not yet confirmed. Check these against Ov
 | Southampton Greenway (not tracked) | MassDOT design hearing 2026-12-15 (project 613484), 3.9 mi, unbuilt. Add once built. | 2026-11-27 |
 | `n105` Belchertown Greenway middle gap (~42.266–42.285, apparently MCRT section 1C, MassDOT project 612245, funded for construction) | Trail lines **removed** here 2026-11-27 (no named OSM trail; only the on-road line remains). Add back once built/mapped. Southern piece appears to be gap-study section 1D (unimproved dirt). | 2026-11-27 |
 | Belmont Community Path (not tracked) | Right-of-way approved 2026-08-10; now a MassDOT construction project, unbuilt. | 2026-11-27 |
-| `n120` / `n62` Peabody Route 1 bridge (Independence Greenway ↔ Danvers Rail Trail) | $24.5M contract approved (Streetsblog 2026-12-07), unbuilt. Also watch the Greenway extension under Rt 128 to Endicott St (under construction). | 2026-12-07 |
-| `n06` Lynnfield/Wakefield phase 1 (1.8 mi, Peabody line → Ford Ave) | Expected to start construction in early 2027. Add geometry once built. | 2026-12-07 |
-| `n45` Cape Cod Rail Trail → Mary Dunn Rd, Barnstable (4 mi) | ~66% built (2026-11-19), opens 2027 at earliest. | 2026-12-07 |
-| `n04` / `n119` Northern Strand Lynn extension to Nahant Beach | Was due 2026; cached `n04` line stops short of it. Check if open. | 2026-12-07 |
+| `n120` / `n62` Peabody Route 1 bridge (Independence Greenway ↔ Danvers Rail Trail) | Bridge contract approved, unbuilt. Greenway extension to Endicott St (1.25 mi) expected to open 2027. | 2026-12-23 |
+| `n06` Lynnfield/Wakefield phase 1 | Construction about to begin (2027). Streetsblog 2026-12-23 says a 1 mi segment; earlier 1.8 mi. Add geometry once built. | 2026-12-23 |
+| `n45` Cape Cod Rail Trail → Yarmouth/Barnstable (3 mi per Streetsblog 2026-12-23) | Under construction, expected to open 2027. | 2026-12-23 |
+| `n04` Northern Strand Lynn extension | Added 2026-12-23: 1.9 mi from OSM through downtown Lynn to about 42.455,-70.937; declared length now 12 mi. Check for a further link to `n119`. | 2026-12-23 |
 | `n122` Sandwich Service Road Trail → canal path / Cape Cod Rail Trail links | Added 2026-12-07 (OSM, 4 mi). Both connections are only in design. | 2026-12-07 |
 | Marion Pathway (~4 mi on from `n121`), Clinton MCRT (Rauscher Farm → Berlin line), MCRT Wayland 1 mi (`n98`) | Construction pending/funded; add or extend once built. | 2026-12-07 |
 | `n103` New Braintree → Barre Plains (Tanner-Hiller Airport) | Opened Sept 2026 (MCRT Alliance). Main line already covered. Left out on the user's review (2026-12-11): ~0.15 mi OSM side piece toward McEvoy Rd near 42.357,-72.128, looks like an access path. (The Ware Grenville Park Connector, OSM way 1562757979, was added to `n104`.) | 2026-12-11 |
 | Mill River Greenway, Williamsburg → Northampton (not tracked, 2.4 mi) | Work began Oct 2026, just under the length bar. | 2026-12-11 |
 | `n123` Conway Branch Rail Trail — Ossipee Link | Added 2026-12-12 (opened 11-20). The path is not in OSM yet, so the cached line is the adjacent rail (`railway=disused`) from Moultonville Rd to Route 16, 2.76 mi. Replace with the path's own line once mapped. First phase of a planned 21 mi to Conway; extend as built. | 2026-12-12 |
+| `n115` Coastal Trails Network | Amesbury Riverwalk Connector to the Ghost Trail (breaks ground 2027; would replace a road connector). Route 1 Salisbury 2.5 mi sidepath linking to the Marsh and Ghost Trails expected 2027. | 2026-12-23 |
 | `n101` Mass Central RT — Rutland-Holden line | Review **deferred** by the user (2026-12-07); don't change without asking. Cached 19.7 mi vs declared 4; its first 8.7 mi segment overlaps `n102` for about 62%, and ~25% of the line wasn't on the OSM ways queried. | 2026-12-07 |
 
 ## Data migration
