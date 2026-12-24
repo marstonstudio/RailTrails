@@ -2,7 +2,7 @@
 // Bump SW_VERSION whenever this file or the app-shell asset list changes —
 // it's the cache-busting key for the shell/API caches (map-tiles is versionless,
 // since re-downloading a trail's tiles on every deploy would defeat the point).
-const SW_VERSION = 'v4';
+const SW_VERSION = 'v5';
 const SHELL_CACHE = `shell-${SW_VERSION}`;
 const API_CACHE = `api-${SW_VERSION}`;
 const TILE_CACHE = 'map-tiles';
@@ -17,7 +17,7 @@ const SHELL_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
 ];
 
-const API_PATHS = ['/api/rides', '/api/trail-geometry', '/api/ignored-trails', '/api/trail-fetch-failures'];
+const API_PATHS = ['/api/rides', '/api/trail-geometry', '/api/ignored-trails', '/api/trail-fetch-failures', '/api/ride-notes'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -62,7 +62,15 @@ self.addEventListener('fetch', (event) => {
         if (res.ok) cache.put(req, res.clone());
         return res;
       }).catch(() => null);
-      return cached || (await network) || new Response('', { status: 504 });
+      if (cached) return cached;
+      const res = await network;
+      if (res) return res;
+      // Offline and not saved at this screen's resolution — the other
+      // resolution (or a tile saved under an old key) beats a blank square.
+      const other = url.pathname.includes('@2x') ? url.pathname.replace('@2x', '') : url.pathname.replace(/\.png$/, '@2x.png');
+      return (await cache.match(url.origin + url.pathname, { ignoreSearch: true }))
+        || (await cache.match(url.origin + other, { ignoreSearch: true }))
+        || new Response('', { status: 504 });
     })());
     return;
   }
@@ -84,6 +92,10 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+
+  // Any other API call (FIT files, note audio) goes straight to the network —
+  // it must not reach the cache-first branch below, which would never refresh it.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   // App shell navigation (the SPA itself) — network-first so a normal reload
   // always picks up a new deploy; offline falls back to the cached shell.
@@ -117,6 +129,19 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 
+// Save one tile, trying twice. Tiles already saved are skipped, so retrying a
+// partly failed download only fetches what's missing.
+async function saveTile(cache, url) {
+  if (await cache.match(url)) return true;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (res.ok) { await cache.put(url, res); return true; }
+    } catch (e) { /* try once more, then report it as failed */ }
+  }
+  return false;
+}
+
 // Lets the page ask the SW to bulk-cache a specific set of tile URLs (the
 // "Download trail for offline" feature) without duplicating the fetch/cache
 // logic — the page computes which tiles a trail needs, the SW just stores them.
@@ -125,20 +150,17 @@ self.addEventListener('message', (event) => {
     const { urls, requestId } = event.data;
     event.waitUntil((async () => {
       const cache = await caches.open(TILE_CACHE);
-      let done = 0;
+      let done = 0, failed = 0;
       const CONCURRENCY = 6;
       const queue = urls.slice();
       async function worker() {
         while (queue.length) {
           const url = queue.shift();
-          try {
-            const res = await fetch(url);
-            if (res.ok) await cache.put(url, res);
-          } catch (e) { /* skip failed tile, don't block the rest */ }
+          if (!(await saveTile(cache, url))) failed++;
           done++;
           const clients = await self.clients.matchAll();
           for (const client of clients) {
-            client.postMessage({ type: 'TILE_PROGRESS', requestId, done, total: urls.length });
+            client.postMessage({ type: 'TILE_PROGRESS', requestId, done, failed, total: urls.length });
           }
         }
       }

@@ -1784,23 +1784,53 @@ document.getElementById('nearby-count-badge').textContent = `(${NEARBY_TRAILS.le
 // ─── User data (server API) ───────────────────────────────────────────────────
 let trails = [];
 
+let ridesVersion = null;    // server's version of the list in `trails`; null = we don't have a trustworthy copy
+let ridesLoadFailed = false;
+
+// Loads the rides into `trails`. On failure `trails` is left alone and
+// ridesVersion stays null, so a failed load is never mistaken for "no rides".
 async function loadRides() {
+  ridesVersion = null;
   try {
     const res = await fetch('/api/rides');
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    return Array.isArray(data) ? data : [];
-  } catch { return []; }
+    if (!Array.isArray(data)) throw new Error('unexpected response');
+    // Migrate any old data that had status='wishlist'
+    trails = data.filter(t => !t.status || t.status === 'ridden');
+    trails.forEach(t => { delete t.status; });
+    ridesVersion = res.headers.get('X-Rides-Version');
+    ridesLoadFailed = false;
+    return true;
+  } catch (e) {
+    console.error('Could not load rides:', e.message);
+    ridesLoadFailed = true;
+    return false;
+  }
 }
 
-async function persistRides() {
+// Save a change to the rides. `apply` takes the current list and returns the
+// new one; if the server's list is newer than ours (or ours never loaded), the
+// change is re-applied to a fresh copy instead of overwriting it.
+async function commitRides(apply) {
   try {
-    await fetch('/api/rides', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(trails)
-    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (ridesVersion === null && !(await loadRides())) break;
+      const next = apply(trails);
+      const res = await fetch('/api/rides', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Rides-Version': ridesVersion || '' },
+        body: JSON.stringify(next),
+      });
+      if (res.status === 409) { ridesVersion = null; continue; }
+      if (!res.ok) break;
+      ridesVersion = res.headers.get('X-Rides-Version');
+      trails = next;
+      return true;
+    }
   } catch (e) { console.error('Save failed:', e); }
+  alert('Your change was not saved — the server could not be reached or its ride list could not be read. Please try again.');
+  return false;
 }
 
 async function resetAllRides() {
@@ -1808,8 +1838,10 @@ async function resetAllRides() {
   if (!n) return;
   if (!confirm(`Remove all ${n} ride${n===1?'':'s'} and reset the database? This cannot be undone.`)) return;
   try {
-    await fetch('/api/rides', { method: 'DELETE' });
-  } catch (e) { console.error('Reset failed:', e); }
+    const res = await fetch('/api/rides', { method: 'DELETE' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    ridesVersion = res.headers.get('X-Rides-Version');
+  } catch (e) { console.error('Reset failed:', e); alert('Could not reset the rides — nothing was removed.'); return; }
   Object.keys(mapLayers).forEach(id => removeLayer(mapLayers, id));
   trails = [];
   render();
@@ -2212,6 +2244,10 @@ function renderRides() {
 
   if (!trails.length) {
     hdr.style.display = 'none';
+    if (ridesLoadFailed) {
+      el.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><p>Your rides could not be loaded.<br>They have not been deleted — reload to try again.</p></div>`;
+      return;
+    }
     el.innerHTML = `<div class="empty-state"><div class="empty-icon">🚴</div><p>No rides logged yet.<br>Import a FIT file or click <strong>Log Ride</strong>.</p></div>`;
     return;
   }
@@ -2717,9 +2753,11 @@ async function loadTrailGeometryCache() {
 
 // Persist a trail's fetched geometry server-side so future page loads (by
 // anyone) don't need to re-fetch it from Overpass. Fire-and-forget.
+// `ifAbsent` makes the server refuse if the trail already has a file: raw OSM
+// data from a ride import must never replace curated geometry.
 async function persistTrailGeometry(trailId, segments) {
   try {
-    await fetch(`/api/trail-geometry/${trailId}`, {
+    await fetch(`/api/trail-geometry/${trailId}?ifAbsent=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ version: TRAIL_GEOM_LOGIC_VERSION, segments }),
@@ -2841,6 +2879,7 @@ out geom qt;`;
     for (const [id, segments] of Object.entries(accum)) {
       const total = segments.reduce((s, seg) => s + seg.length, 0);
       if (total < 4) continue;
+      if (TRAIL_POLYLINES[id]?.length) continue; // keep the curated line, on screen and for scoring
       TRAIL_POLYLINES[id] = downsampleSegments(segments, MAX_CACHED_PTS);
       persistTrailGeometry(id, TRAIL_POLYLINES[id]);
     }
@@ -3738,7 +3777,9 @@ function closeModalOnOverlay(e) {
   if (e.target === document.getElementById('modal-overlay')) closeModal();
 }
 
-function saveTrail() {
+let savingRide = false;
+async function saveTrail() {
+  if (savingRide) return; // ignore a second tap while the first save is in flight
   const name = document.getElementById('f-name').value.trim();
   if (!name) { document.getElementById('f-name').focus(); return; }
 
@@ -3758,22 +3799,14 @@ function saveTrail() {
     fitFile: pendingFitFile || existing?.fitFile || null,
   };
 
-  pendingPolyline = null;
-  pendingNearbyId = null;
-  pendingFitFingerprint = null;
-  pendingFitFile = null;
-  pendingExtraNearbyIds = [];
-  pendingSelectedIds = [];
-  pendingCandidates = [];
-  if (previewLayer) { previewLayer.remove(); previewLayer = null; }
+  // The form stays open, with the import intact, until the server confirms.
+  savingRide = true;
+  const saved = await commitRides(list => list.some(t => t.id === trail.id)
+    ? list.map(t => t.id === trail.id ? trail : t)
+    : [...list, trail]);
+  savingRide = false;
+  if (!saved) return;
 
-  if (editingId) {
-    trails[trails.findIndex(t=>t.id===editingId)] = trail;
-  } else {
-    trails.push(trail);
-  }
-
-  persistRides();  // fire-and-forget; UI updates immediately
   render();
   closeModal();
   switchTab('rides');
@@ -3782,9 +3815,7 @@ function saveTrail() {
 
 async function deleteTrail(id) {
   if (!confirm('Remove this ride?')) return;
-  removeLayer(mapLayers, id);
-  trails = trails.filter(t=>t.id!==id);
-  await persistRides();
+  if (!(await commitRides(list => list.filter(t => t.id !== id)))) return;
   render();
 }
 
@@ -3853,13 +3884,16 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// v2: earlier downloads lacked retina tiles and zoom 17 (what phones and Ride
+// Mode actually request), so they no longer count as saved.
+const OFFLINE_IDS_KEY = 'offlineDownloadedTrailIds-v2';
 let offlineDownloadedTrailIds = new Set();
 try {
-  offlineDownloadedTrailIds = new Set(JSON.parse(localStorage.getItem('offlineDownloadedTrailIds') || '[]'));
+  offlineDownloadedTrailIds = new Set(JSON.parse(localStorage.getItem(OFFLINE_IDS_KEY) || '[]'));
 } catch (e) { /* corrupt localStorage entry — start fresh */ }
 
 function saveOfflineDownloadedTrailIds() {
-  localStorage.setItem('offlineDownloadedTrailIds', JSON.stringify([...offlineDownloadedTrailIds]));
+  localStorage.setItem(OFFLINE_IDS_KEY, JSON.stringify([...offlineDownloadedTrailIds]));
 }
 
 // Standard slippy-map tile math (Web Mercator).
@@ -3876,26 +3910,45 @@ function lngLatToTile(lat, lng, z) {
 const TILE_SUBDOMAINS = 'abcd';
 function tileUrl(z, x, y) {
   const sub = TILE_SUBDOMAINS[(x + y) % TILE_SUBDOMAINS.length];
-  return `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png?key=__CARTO_API_KEY__`;
+  const r = L.Browser.retina ? '@2x' : ''; // same choice Leaflet makes for {r}
+  return `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${r}.png?key=__CARTO_API_KEY__`;
 }
 
-const OFFLINE_ZOOMS = [13, 14, 15, 16];
-const OFFLINE_TILE_BUFFER = 1; // tiles on each side of the route at every zoom, for a bit of pan margin
+const RIDE_START_ZOOM = 17; // what Ride Mode zooms to on its first GPS fix
+const OFFLINE_ZOOMS = [13, 14, 15, 16, RIDE_START_ZOOM];
+const OFFLINE_TILE_BUFFER = 1; // tiles on each side of the route, for a bit of pan margin
+const OFFLINE_RIDE_BUFFER = 2; // wider at the Ride Mode zoom, whose rotated view covers more tiles
 
 // Tiles are computed along the actual route (sampling every point of the
 // cached geometry, not the trail's bounding-box rectangle) so a long diagonal
 // trail doesn't pull in a huge irrelevant rectangle of unrelated map.
 function computeTrailTileUrls(n) {
-  const segments = TRAIL_POLYLINES[n.id];
-  const points = segments && segments.length ? segments.flat() : [[n.lat, n.lng]];
+  const segments = [...(TRAIL_POLYLINES?.[n.id] || []), ...(TRAIL_ROAD_POLYLINES?.[n.id] || [])];
+  const points = [];
+  for (const seg of segments) {
+    seg.forEach((pt, i) => {
+      points.push(pt);
+      // Fill in long straight stretches, so tiles between distant points aren't skipped.
+      const next = seg[i + 1];
+      if (!next) return;
+      const steps = Math.ceil(haversineM(pt[0], pt[1], next[0], next[1]) / 100);
+      for (let k = 1; k < steps; k++) {
+        points.push([pt[0] + (next[0] - pt[0]) * k / steps, pt[1] + (next[1] - pt[1]) * k / steps]);
+      }
+    });
+  }
+  if (!points.length) points.push([n.lat, n.lng]);
   const urls = new Set();
   for (const z of OFFLINE_ZOOMS) {
+    const buffer = z === RIDE_START_ZOOM ? OFFLINE_RIDE_BUFFER : OFFLINE_TILE_BUFFER;
+    const centers = new Map();
     for (const [lat, lng] of points) {
-      const { x, y } = lngLatToTile(lat, lng, z);
-      for (let dx = -OFFLINE_TILE_BUFFER; dx <= OFFLINE_TILE_BUFFER; dx++) {
-        for (let dy = -OFFLINE_TILE_BUFFER; dy <= OFFLINE_TILE_BUFFER; dy++) {
-          urls.add(tileUrl(z, x + dx, y + dy));
-        }
+      const t = lngLatToTile(lat, lng, z);
+      centers.set(`${t.x},${t.y}`, t);
+    }
+    for (const { x, y } of centers.values()) {
+      for (let dx = -buffer; dx <= buffer; dx++) {
+        for (let dy = -buffer; dy <= buffer; dy++) urls.add(tileUrl(z, x + dx, y + dy));
       }
     }
   }
@@ -3910,32 +3963,52 @@ function offlineButtonHtml(n, idPrefix) {
 async function downloadTrailForOffline(id) {
   const n = NEARBY_TRAILS.find(t => t.id === id);
   if (!n || !('serviceWorker' in navigator)) return;
-  const btns = [document.getElementById(`offline-${id}`), document.getElementById(`offline-popup-${id}`)].filter(Boolean);
+  // Looked up each time: panning the map mid-download rebuilds the Nearby cards.
+  const setLabel = text => [`offline-${id}`, `offline-popup-${id}`].forEach(elId => {
+    const btn = document.getElementById(elId);
+    if (btn) btn.textContent = text;
+  });
   const urls = computeTrailTileUrls(n);
   if (!urls.length) return;
 
   const reg = await navigator.serviceWorker.ready;
   const requestId = `${id}-${Date.now()}`;
 
-  await new Promise((resolve) => {
+  // Ask the browser not to evict the saved maps when space runs low (best effort).
+  navigator.storage?.persist?.().catch(() => {});
+
+  // Resolves to the number of tiles still missing. Gives up after a minute of
+  // silence, since a browser can kill the service worker partway through.
+  const missing = await new Promise((resolve) => {
+    let left = urls.length, timer;
+    const finish = (n) => {
+      clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+      resolve(n);
+    };
+    const resetTimer = () => { clearTimeout(timer); timer = setTimeout(() => finish(left), 60000); };
     function onMessage(event) {
-      if (!event.data || event.data.requestId !== requestId) return;
-      if (event.data.type === 'TILE_PROGRESS') {
-        const pct = Math.round(100 * event.data.done / event.data.total);
-        btns.forEach(b => b.textContent = `⏳ ${pct}%`);
-        if (event.data.done >= event.data.total) {
-          navigator.serviceWorker.removeEventListener('message', onMessage);
-          resolve();
-        }
-      }
+      if (event.data?.type !== 'TILE_PROGRESS' || event.data.requestId !== requestId) return;
+      const { done, failed = 0, total } = event.data;
+      left = total - done + failed;
+      setLabel(`⏳ ${Math.round(100 * done / total)}%`);
+      if (done >= total) finish(failed); else resetTimer();
     }
     navigator.serviceWorker.addEventListener('message', onMessage);
+    resetTimer();
     reg.active.postMessage({ type: 'CACHE_TILES', urls, requestId });
   });
 
+  if (missing) {
+    offlineDownloadedTrailIds.delete(id);
+    saveOfflineDownloadedTrailIds();
+    setLabel(`⚠️ ${missing} map pieces missing — tap to retry`);
+    renderOfflineManager();
+    return;
+  }
   offlineDownloadedTrailIds.add(id);
   saveOfflineDownloadedTrailIds();
-  btns.forEach(b => b.textContent = '✅ Offline');
+  setLabel('✅ Offline');
   renderOfflineManager();
 }
 
@@ -4006,7 +4079,6 @@ let rideHasFirstFix = false;
 // type. Recorded audio + the GPS fix/timestamp at record time are stored
 // server-side for later review — see /api/ride-notes* in server.js.
 const RIDE_NOTE_MAX_SEC = 60;
-const RIDE_NOTE_MAX_COUNT = 10;
 let rideNotes = [];               // hydrated from /api/ride-notes at startup
 let rideNoteRecorder = null;      // active MediaRecorder, or null when idle
 let rideNoteStream = null;        // the mic MediaStream, kept so it can be stopped on save/cancel
@@ -4016,12 +4088,73 @@ let rideNoteStartLatLng = null;   // [lat, lng] captured when recording starts
 let rideNoteTimerHandle = null;
 let rideNoteAutoStopHandle = null;
 
+// Notes not yet confirmed by the server, kept on the phone (IndexedDB) so one
+// recorded without signal survives until there is a connection.
+// { note, audio: ArrayBuffer } keyed by note id.
+let pendingNotes = new Map();
+
+function pendingNotesDb(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('ride-notes', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('pending', { keyPath: 'note.id' });
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('pending', mode);
+      const req = run(tx.objectStore('pending'));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
 async function loadRideNotes() {
   try {
+    for (const entry of await pendingNotesDb('readonly', st => st.getAll())) pendingNotes.set(entry.note.id, entry);
+  } catch (e) { console.warn('Could not read notes waiting on this device:', e.message); }
+  let saved = [];
+  try {
     const res = await fetch('/api/ride-notes');
-    rideNotes = await res.json();
-  } catch (e) { console.warn('Could not load ride notes:', e.message); rideNotes = []; }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    saved = await res.json();
+  } catch (e) { console.warn('Could not load ride notes:', e.message); }
+  setSavedRideNotes(saved);
 }
+
+function setSavedRideNotes(saved) {
+  rideNotes = [...saved.filter(n => !pendingNotes.has(n.id)), ...[...pendingNotes.values()].map(e => e.note)];
+}
+
+// Uploads and deletes run one at a time, so they can't undo each other.
+let rideNotesQueue = Promise.resolve();
+function queueRideNotesTask(task) {
+  const run = rideNotesQueue.then(task);
+  rideNotesQueue = run.catch(() => {});
+  return run;
+}
+
+function uploadPendingNotes() {
+  return queueRideNotesTask(async () => {
+    for (const { note, audio } of [...pendingNotes.values()]) {
+      try {
+        const opts = { signal: AbortSignal.timeout(60000) };
+        const a = await fetch(`/api/ride-notes-audio/${note.id}`, { ...opts, method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: audio });
+        if (!a.ok) throw new Error(`audio: HTTP ${a.status}`);
+        const m = await fetch(`/api/ride-notes/${note.id}`, { ...opts, method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note) });
+        if (!m.ok) throw new Error(`note: HTTP ${m.status}`);
+        const saved = await m.json();
+        pendingNotes.delete(note.id);
+        setSavedRideNotes(saved);
+        await pendingNotesDb('readwrite', st => st.delete(note.id)).catch(() => {});
+      } catch (e) { console.warn('Note still waiting to upload:', e.message); }
+    }
+    updateRideNotesBadge();
+  });
+}
+window.addEventListener('online', () => { if (pendingNotes.size) uploadPendingNotes(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && pendingNotes.size) uploadPendingNotes();
+});
 
 function pickRideNoteMimeType() {
   // iOS Safari's MediaRecorder doesn't support audio/webm at all — feature
@@ -4124,24 +4257,18 @@ async function saveRideNote(blob, mimeType, durationSec, latLng, startedAt) {
     durationSec,
     mimeType,
   };
-  try {
-    await fetch(`/api/ride-notes-audio/${key}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
-    rideNotes.push(note);
-    // Cap at RIDE_NOTE_MAX_COUNT — drop the oldest (by recorded time, not
-    // array order, though in practice they're the same) rather than let the
-    // list grow unbounded across rides the rider forgets to review.
-    rideNotes.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-    while (rideNotes.length > RIDE_NOTE_MAX_COUNT) {
-      const dropped = rideNotes.shift();
-      fetch(`/api/ride-notes-audio/${dropped.id}`, { method: 'DELETE' }).catch(() => {});
-    }
-    await fetch('/api/ride-notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rideNotes) });
-    showRideNoteToast('✅ Note saved');
-    updateRideNotesBadge();
-  } catch (e) {
-    console.warn('Could not save ride note:', e.message);
-    showRideNoteToast('⚠️ Could not save note — check connection.', true);
-  }
+  // Keep it on the phone first, then try to upload.
+  const audio = await blob.arrayBuffer();
+  pendingNotes.set(key, { note, audio });
+  rideNotes.push(note);
+  updateRideNotesBadge();
+  let keptOnPhone = true;
+  try { await pendingNotesDb('readwrite', st => st.put({ note, audio })); }
+  catch (e) { keptOnPhone = false; console.warn('Could not store note on this device:', e.message); }
+  await uploadPendingNotes();
+  if (!pendingNotes.has(key)) showRideNoteToast('✅ Note saved');
+  else if (keptOnPhone) showRideNoteToast('📱 No connection — note kept on this phone, will upload later');
+  else showRideNoteToast('⚠️ Could not save note — keep the app open until you have signal.', true);
 }
 
 function updateRideNotesBadge() {
@@ -4165,6 +4292,13 @@ function nearestTrailToNote(note) {
   return best && bestMi < 5 ? { trail: best, mi: bestMi } : null;
 }
 
+function rideNoteAudioSrc(note) {
+  const entry = pendingNotes.get(note.id);
+  if (!entry) return `/api/ride-notes-audio/${note.id}`;
+  if (!entry.url) entry.url = URL.createObjectURL(new Blob([entry.audio], { type: note.mimeType }));
+  return entry.url;
+}
+
 function renderRideNoteCard(note) {
   const when = new Date(note.timestamp);
   const whenStr = when.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -4180,7 +4314,8 @@ function renderRideNoteCard(note) {
       <div class="ride-note-card-dur">${note.durationSec}s</div>
     </div>
     <div class="ride-note-card-context">${locLink}${nearestStr}</div>
-    <audio controls preload="none" src="/api/ride-notes-audio/${note.id}"></audio>
+    ${pendingNotes.has(note.id) ? '<div class="ride-note-card-context">📱 On this device only — waiting to upload</div>' : ''}
+    <audio controls preload="none" src="${rideNoteAudioSrc(note)}"></audio>
     <div class="ride-note-card-actions">
       <button class="ride-note-card-delete" onclick="deleteRideNote('${note.id}')">🗑️ Delete</button>
     </div>
@@ -4209,27 +4344,33 @@ function closeRideNotesModal() {
   document.querySelectorAll('#ride-notes-list audio').forEach(a => a.pause());
 }
 
-async function deleteRideNote(id) {
-  rideNotes = rideNotes.filter(n => n.id !== id);
-  try {
-    await fetch(`/api/ride-notes-audio/${id}`, { method: 'DELETE' });
-    await fetch('/api/ride-notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rideNotes) });
-  } catch (e) { console.warn('Could not delete ride note:', e.message); }
+async function deleteRideNotes(ids) {
+  let failed = 0;
+  await queueRideNotesTask(async () => {
+    for (const id of ids) {
+      try {
+        const res = await fetch(`/api/ride-notes/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch (e) {
+        // A note that only exists on this device can be removed offline.
+        if (!pendingNotes.has(id)) { failed++; console.warn('Could not delete ride note:', e.message); continue; }
+      }
+      pendingNotes.delete(id);
+      await pendingNotesDb('readwrite', st => st.delete(id)).catch(() => {});
+      rideNotes = rideNotes.filter(n => n.id !== id);
+    }
+  });
   renderRideNotesList();
   updateRideNotesBadge();
+  if (failed) alert(`Could not delete ${failed} note${failed === 1 ? '' : 's'} — check your connection and try again.`);
 }
 
-async function clearAllRideNotes() {
+function deleteRideNote(id) { return deleteRideNotes([id]); }
+
+function clearAllRideNotes() {
   if (!rideNotes.length) return;
   if (!confirm(`Delete all ${rideNotes.length} trail note${rideNotes.length === 1 ? '' : 's'}? This can't be undone.`)) return;
-  const ids = rideNotes.map(n => n.id);
-  rideNotes = [];
-  try {
-    await Promise.all(ids.map(id => fetch(`/api/ride-notes-audio/${id}`, { method: 'DELETE' }).catch(() => {})));
-    await fetch('/api/ride-notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rideNotes) });
-  } catch (e) { console.warn('Could not clear ride notes:', e.message); }
-  renderRideNotesList();
-  updateRideNotesBadge();
+  return deleteRideNotes(rideNotes.map(n => n.id));
 }
 
 // Heading-up rotation — keeps the direction of travel pointed at the top of
@@ -4510,7 +4651,7 @@ function onRidePosition(pos) {
     }
     if (!rideHasFirstFix) {
       rideHasFirstFix = true;
-      map.setView(latlng, 17);
+      map.setView(latlng, RIDE_START_ZOOM);
     } else {
       // panTo (not setView) so a rider's own zoom-out choice is preserved —
       // only the center follows the GPS fix, not the zoom level.
@@ -4647,14 +4788,12 @@ document.addEventListener('keydown', (e) => {
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 (async () => {
-  trails = await loadRides();
-  // Migrate any old data that had status='wishlist'
-  trails = trails.filter(t => !t.status || t.status === 'ridden');
-  trails.forEach(t => { delete t.status; });
+  await loadRides();
   await Promise.all([loadTrailGeometryCache(), loadIgnoredTrails(), loadTrailFailureCounts(), loadRideNotes()]); // fast — hydrates trail lines from the runtime cache + ignore list + retry-cap state + ride notes before first render
   render();
   renderOfflineManager();
   updateRideNotesBadge();
+  if (pendingNotes.size) uploadPendingNotes();
   // On iOS, land on Nearby (browsing trails) rather than My Rides — that's
   // the panel most useful to open straight into on a phone.
   if (isIOS()) switchTab('nearby');

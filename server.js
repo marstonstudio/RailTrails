@@ -1,4 +1,5 @@
 const express = require('express');
+const crypto  = require('crypto');
 const fs      = require('fs');
 const path    = require('path');
 
@@ -16,6 +17,9 @@ const IGNORED_TRAILS_FILE = path.join(path.dirname(RIDES_FILE), 'ignored-trails.
 const FETCH_FAILURES_FILE = path.join(path.dirname(RIDES_FILE), 'trail-fetch-failures.json');
 const RIDE_NOTES_FILE = path.join(path.dirname(RIDES_FILE), 'ride-notes.json');
 const RIDE_NOTES_AUDIO_DIR = path.join(path.dirname(RIDES_FILE), 'ride-notes-audio');
+const BACKUPS_DIR = path.join(path.dirname(RIDES_FILE), 'backups');
+const RIDES_BACKUPS_KEPT = 30;
+const RIDE_NOTES_MAX = 10;
 const SAFE_KEY   = /^[a-zA-Z0-9_-]{1,80}$/;
 
 // ── Build metadata stamped into HTML at startup ───────────────────────────────
@@ -63,29 +67,65 @@ function ensureDir(file) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
+// Write to a temp file and rename it into place, so a crash or full disk
+// mid-write can't leave a half-written (unparseable) file behind.
+function writeFileAtomic(file, contents) {
+  ensureDir(file);
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, contents);
+  fs.renameSync(tmp, file);
+}
+
+// Identifies the exact contents of rides.json. Clients send back the version
+// they loaded when saving, so a stale or failed load can't overwrite newer rides.
+function ridesVersion() {
+  if (!fs.existsSync(RIDES_FILE)) return 'none';
+  return crypto.createHash('sha1').update(fs.readFileSync(RIDES_FILE)).digest('hex');
+}
+
+// Copy rides.json aside before every overwrite, keeping the newest few.
+function backupRides() {
+  if (!fs.existsSync(RIDES_FILE)) return;
+  fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  fs.copyFileSync(RIDES_FILE, path.join(BACKUPS_DIR, `rides-${stamp}.json`));
+  const old = fs.readdirSync(BACKUPS_DIR).filter(f => /^rides-.*\.json$/.test(f)).sort().slice(0, -RIDES_BACKUPS_KEPT);
+  for (const f of old) fs.unlinkSync(path.join(BACKUPS_DIR, f));
+}
+
 // ── GET /api/rides ────────────────────────────────────────────────────────────
+// An unreadable file is an error, never an empty list — a client that believed
+// "no rides" would replace the whole file on its next save.
 app.get('/api/rides', (req, res) => {
-  if (!fs.existsSync(RIDES_FILE)) return res.json([]);
   try {
-    const data = JSON.parse(fs.readFileSync(RIDES_FILE, 'utf8'));
-    res.json(Array.isArray(data) ? data : []);
-  } catch { res.json([]); }
+    const version = ridesVersion();
+    const data = version === 'none' ? [] : JSON.parse(fs.readFileSync(RIDES_FILE, 'utf8'));
+    if (!Array.isArray(data)) throw new Error('not an array');
+    res.set('X-Rides-Version', version).json(data);
+  } catch (e) {
+    console.error('Could not read rides file:', e.message);
+    res.status(500).json({ error: 'Rides file is unreadable' });
+  }
 });
 
 // ── POST /api/rides ───────────────────────────────────────────────────────────
+// 409 when the client's X-Rides-Version isn't the current one. Requests without
+// the header (curl, an old open tab) are still accepted; the backup covers those.
 app.post('/api/rides', (req, res) => {
   const rides = req.body;
   if (!Array.isArray(rides)) return res.status(400).json({ error: 'Expected array' });
-  ensureDir(RIDES_FILE);
-  fs.writeFileSync(RIDES_FILE, JSON.stringify(rides, null, 2));
-  res.json({ ok: true, count: rides.length });
+  const claimed = req.get('X-Rides-Version');
+  if (claimed !== undefined && claimed !== ridesVersion()) return res.status(409).json({ error: 'Rides changed since they were loaded' });
+  backupRides();
+  writeFileAtomic(RIDES_FILE, JSON.stringify(rides, null, 2));
+  res.set('X-Rides-Version', ridesVersion()).json({ ok: true, count: rides.length });
 });
 
 // ── DELETE /api/rides — reset all rides ───────────────────────────────────────
 app.delete('/api/rides', (req, res) => {
-  ensureDir(RIDES_FILE);
-  fs.writeFileSync(RIDES_FILE, JSON.stringify([], null, 2));
-  res.json({ ok: true });
+  backupRides();
+  writeFileAtomic(RIDES_FILE, JSON.stringify([], null, 2));
+  res.set('X-Rides-Version', ridesVersion()).json({ ok: true });
 });
 
 // ── POST /api/fits/:key — store the raw FIT binary for later rescanning ──────
@@ -129,14 +169,18 @@ app.get('/api/trail-geometry', (req, res) => {
 // the client owns interpreting/invalidating by version, this just persists
 // whatever shape it's given (including legacy plain-array bodies, for
 // backward compatibility with anything cached before versioning existed).
+// `?ifAbsent=1` (always sent by the app itself) refuses to replace an existing
+// file: a ride import once overwrote 16 curated trails with raw OSM fragments.
+// Deliberate updates are POSTed without it.
 app.post('/api/trail-geometry/:id', (req, res) => {
   const id = req.params.id;
   if (!SAFE_KEY.test(id)) return res.status(400).json({ error: 'Invalid id' });
   const isLegacyArray = Array.isArray(req.body);
   const isVersioned = req.body && typeof req.body === 'object' && Array.isArray(req.body.segments);
   if (!isLegacyArray && !isVersioned) return res.status(400).json({ error: 'Expected {version, segments} or a legacy array of segments' });
-  if (!fs.existsSync(TRAIL_GEOM_DIR)) fs.mkdirSync(TRAIL_GEOM_DIR, { recursive: true });
-  fs.writeFileSync(path.join(TRAIL_GEOM_DIR, `${id}.json`), JSON.stringify(req.body));
+  const file = path.join(TRAIL_GEOM_DIR, `${id}.json`);
+  if (req.query.ifAbsent && fs.existsSync(file)) return res.status(409).json({ error: 'Geometry already exists' });
+  writeFileAtomic(file, JSON.stringify(req.body));
   res.json({ ok: true });
 });
 
@@ -182,21 +226,51 @@ app.post('/api/trail-fetch-failures', (req, res) => {
 // ── GET /api/ride-notes — list of Ride Mode trail-issue voice notes ──────────
 // { id, lat, lng, timestamp, durationSec, mimeType } — the raw audio itself
 // lives separately under RIDE_NOTES_AUDIO_DIR, fetched on demand for playback.
+function readRideNotes() {
+  if (!fs.existsSync(RIDE_NOTES_FILE)) return [];
+  const data = JSON.parse(fs.readFileSync(RIDE_NOTES_FILE, 'utf8'));
+  if (!Array.isArray(data)) throw new Error('ride-notes.json is not an array');
+  return data;
+}
+function removeNoteAudio(key) {
+  if (!SAFE_KEY.test(String(key))) return;
+  const filePath = path.join(RIDE_NOTES_AUDIO_DIR, String(key));
+  if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+}
+
 app.get('/api/ride-notes', (req, res) => {
-  if (!fs.existsSync(RIDE_NOTES_FILE)) return res.json([]);
-  try {
-    const data = JSON.parse(fs.readFileSync(RIDE_NOTES_FILE, 'utf8'));
-    res.json(Array.isArray(data) ? data : []);
-  } catch { res.json([]); }
+  try { res.json(readRideNotes()); }
+  catch (e) { res.status(500).json({ error: 'Notes file is unreadable' }); }
 });
 
-// ── POST /api/ride-notes — save the full notes-metadata array ────────────────
-app.post('/api/ride-notes', (req, res) => {
-  const notes = req.body;
-  if (!Array.isArray(notes)) return res.status(400).json({ error: 'Expected array' });
-  ensureDir(RIDE_NOTES_FILE);
-  fs.writeFileSync(RIDE_NOTES_FILE, JSON.stringify(notes, null, 2));
-  res.json({ ok: true, count: notes.length });
+// ── PUT /api/ride-notes/:id — add (or replace) one note ──────────────────────
+// One note at a time rather than the whole list, so a phone holding an old
+// copy of the list can't erase newer notes. The oldest roll off past the cap.
+app.put('/api/ride-notes/:id', (req, res) => {
+  const id = req.params.id;
+  const note = req.body;
+  if (!SAFE_KEY.test(id)) return res.status(400).json({ error: 'Invalid id' });
+  if (!note || note.id !== id || typeof note.timestamp !== 'string') return res.status(400).json({ error: 'Expected a note' });
+  try {
+    const notes = readRideNotes().filter(n => n.id !== id);
+    notes.push(note);
+    notes.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    const dropped = notes.splice(0, Math.max(0, notes.length - RIDE_NOTES_MAX));
+    writeFileAtomic(RIDE_NOTES_FILE, JSON.stringify(notes, null, 2));
+    dropped.forEach(n => removeNoteAudio(n.id));
+    res.json(notes);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── DELETE /api/ride-notes/:id — remove one note and its audio ───────────────
+app.delete('/api/ride-notes/:id', (req, res) => {
+  const id = req.params.id;
+  if (!SAFE_KEY.test(id)) return res.status(400).json({ error: 'Invalid id' });
+  try {
+    writeFileAtomic(RIDE_NOTES_FILE, JSON.stringify(readRideNotes().filter(n => n.id !== id), null, 2));
+    removeNoteAudio(id);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // ── POST /api/ride-notes-audio/:key — store one note's raw audio recording ───
@@ -219,18 +293,6 @@ app.get('/api/ride-notes-audio/:key', (req, res) => {
   const filePath = path.join(RIDE_NOTES_AUDIO_DIR, key);
   if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Not found' });
   res.type('application/octet-stream').send(fs.readFileSync(filePath));
-});
-
-// ── DELETE /api/ride-notes-audio/:key — remove one note's audio recording ────
-// Notes are capped client-side at 10 (see RIDE_NOTE_MAX_COUNT) and deleted
-// after the rider has reviewed/actioned them, so this keeps the audio
-// directory from accumulating orphaned files as old notes roll off.
-app.delete('/api/ride-notes-audio/:key', (req, res) => {
-  const key = req.params.key;
-  if (!SAFE_KEY.test(key)) return res.status(400).json({ error: 'Invalid key' });
-  const filePath = path.join(RIDE_NOTES_AUDIO_DIR, key);
-  if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-  res.json({ ok: true });
 });
 
 // ── Catch-all → SPA (serve build-stamped HTML) ───────────────────────────────
