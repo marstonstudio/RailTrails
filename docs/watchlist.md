@@ -13,14 +13,12 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 
 | Found | Trail | What | Suggestion |
 |---|---|---|---|
-| 2026-12-25 | `n67` Quinebaug Valley | 1.5 mi through Southbridge is mapped but not on our line; the town held a ribbon-cutting (Nov 7, probably 2025) | Review first |
 | 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
 | 2026-12-25 | `n52` Delaware & Hudson | 1.4 mi more mapped near West Pawlet (ways 408755856, 1523626011); guides still describe a 4 mi gap in New York | Review |
 | 2026-12-25 | `n48` Farmington Canal | 0.5 mi in New Haven and 0.4 mi in Plainville mapped, joining our line | Review |
 | 2026-12-25 | `n14` Mason–Greenville | 1.1 mi mapped south across the Massachusetts line, unpaved | Review |
 | 2026-12-25 | `n45` Cape Cod Rail Trail | 0.7 mi paved past our Wellfleet end (way 1049434757) | Review |
 | 2026-12-25 | `n25` `n72` `n31` `n65` `n11` `n04` | Pieces of 0.2 to 0.5 mi mapped but not on our lines | Review together |
-| 2026-12-25 | Woonasquatucket River Greenway, Providence RI | East Coast Greenway reports new pieces finished in 2026; about 3 mi of it is mapped and none is on our map | Review as a new trail |
 | 2026-12-24 | New trails | Captain John Bissell (~5 mi, CT), Moosup Valley/Trestle (CT/RI), Albuquerque Ave (NH), Martha's Vineyard roadside paths, Ware River Rail Trail north of Barre (~8.8 mi, surface not checked) | Pick any to review |
 
 ## Open questions
@@ -50,10 +48,11 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-06-15 | Clinton, Mass Central | 1 mi, Rauscher Farm to Berlin line, opening 2027; under 2.5 mi, not tracked |
 | 2027-06-15 | Marion Pathway | ~4 mi on from `n121`, was to start late 2026 |
 | 2027-06-15 | Mill River Greenway | 2.4 mi, Williamsburg to Northampton, began Oct 2026; would join `n125` |
-| 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131`. No lot found: `n09` `n17` `n95` |
+| 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131` `n132`. No lot found: `n09` `n17` `n95` |
 | 2027-06-15 | Whole ~100 mi area | Twice-yearly `untracked --fetch`, then `missing`; again in December |
 | 2027-10-31 | `n114` Ammonoosuc | About 2.3 mi, Oxbow Drive to Wing Road, due Oct 2027; Bath–Lisbon resurfacing (page watched) |
 | 2027-11-30 | `n93` Twin Cities | Phase 2, about 3 years from November 2024 |
+| 2027-06-15 | `n67` Quinebaug Valley | Main St bridge in Southbridge rebuilt? Then remove the 0.6 mi street detour. Trail west to the Heritage Trail in Sturbridge |
 | 2027-12-15 | Belmont Community Path | ~1 mi, breaks ground 2027 |
 | 2027-12-15 | Border to Boston, Georgetown | 2.5 mi, breaks ground 2027 |
 | 2027-12-15 | `n120` / `n62` Peabody | Route 1 bridge approved, unbuilt |
@@ -66,6 +65,7 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-12-15 | `n105` middle gap | Section 1C, 1.2 mi, design; construction funded 2031 |
 | 2028-01-15 | `n62` / `n63` Danvers gap | Nichols St to Hathorne Ave, MassDOT construction planned 2028 (page watched); Maple St crossing has no date |
 | 2028-01-15 | `n116` / `n117` Derry–Londonderry | Exit 4A tunnel, not before 2028 |
+| 2028-06-15 | `n132` / `n27` Providence | Routes 6/10 path (about 0.8 mi, 2025) to be linked to the Washington Secondary in Cranston; city deadline 2028 |
 | 2029-01-15 | Southampton Greenway | 3.9 mi, construction 2029 |
 | 2029-01-15 | Swampscott Rail Trail | Construction 2029–30 |
 | on hold | `n101` Rutland–Holden | Review deferred by the user 2026-12-07; do not change without asking |
