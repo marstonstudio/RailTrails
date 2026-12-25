@@ -9,7 +9,8 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 | Read this | Before |
 |---|---|
 | `docs/trail-reviews.md` | Reviewing, adding or changing a trail, or processing news. Has the checklist and past mistakes |
-| `docs/watchlist.md` | Anything about a trail's status: open questions, decisions already made, due dates |
+| `docs/watchlist.md` | Anything about a trail's status: what waits for the user's decision, open questions with dates |
+| `docs/trail-history.md` | Changing a trail: what was decided before, and why |
 | `docs/trail-data.md` | Working on trail entries, map lines, parking, OSM/TrailLink/state map sources |
 | `docs/app.md` | Changing app code: ride import, API, offline maps, Ride Mode |
 | `docs/operations.md` | Deploying, HTTPS/Tailscale, setting up a Mac |
@@ -32,6 +33,9 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 | `python3 -I tools/trails.py osm S W N E` | Lists mapped paths and parking in a small box |
 | `python3 -I tools/trails.py review ID [proposed.json]` | Builds a before/after map page (start the `trail-review` server) |
 | `python3 -I tools/trails.py untracked DIR --fetch` | Finds mapped paths no trail covers; run twice a year. A fresh download takes several minutes |
+| `python3 -I tools/trails.py missing DIR` | Same download: finds pieces our own trails lack |
+| `python3 -I tools/trails.py due` | Lists decisions waiting and watchlist rows due |
+| `python3 -I tools/news.py check` | Shows what is new on the trail news sites; `done` once it is written down |
 | `sh tools/deploy.sh [--dry-run] "ids"` | Backs up the NAS, deploys the pushed commit, sends lines, verifies |
 
 All but `deploy.sh` leave trail data, the app and the NAS alone. Accepted findings are in `tools/known-exceptions.json`, each with a reason; `OPEN` ones still need review. Never add an exception just to get past the check.

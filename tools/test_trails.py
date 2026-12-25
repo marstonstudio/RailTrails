@@ -3,6 +3,7 @@ Run: python3 -I tools/test_trails.py"""
 import os, sys, unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import news
 import trails as t
 
 # 0.01 deg of latitude is 0.69 mi
@@ -48,6 +49,44 @@ class Check(unittest.TestCase):
     def test_neighbours_may_cross(self):
         across = [[42.525, -71.33 + k * .001] for k in range(61)]
         self.assertEqual(kinds([entry(), entry('n2', miles=3.1, parking=[dict(name='L', lat=42.525, lng=-71.33)])], {'n1': geo(), 'n2': geo([across])}), [])
+
+
+class Missing(unittest.TestCase):
+    """Openings that were in the saved news but not on the map: n61 to Natick, n107 to Morrissey Blvd."""
+    MORE = [[42.55 + k * .001, -71.30] for k in range(11)]
+
+    def find(self, tags, line=None, skip=()):
+        return [m[2] for m in t.missing([entry()], {'n1': geo()}, {7: (tags, line or self.MORE)}, skip)]
+
+    def test_unnamed_piece_past_the_end(self): self.assertEqual(self.find({'highway': 'cycleway'}), [7])
+    def test_named_piece_elsewhere(self): self.assertEqual(self.find({'highway': 'path', 'name': 'A'}, [[43, -71], [43.01, -71]]), [7])
+    def test_covered_piece(self): self.assertEqual(self.find({'highway': 'cycleway', 'name': 'A'}, LINE[:20]), [])
+    def test_left_out_on_purpose(self): self.assertEqual(self.find({'highway': 'cycleway'}, skip={'7': 'x'}), [])
+
+
+class Watchlist(unittest.TestCase):
+    ROWS = [('2027-01-15', 'n1', 'a'), ('2027-06-15', 'n2', 'b'), ('on hold', 'n3', 'c'), ('soon', 'n4', 'd')]
+
+    def test_due_and_undated(self):
+        due, bad = t.due_rows(self.ROWS, '2027-02-01')
+        self.assertEqual(([r[1] for r in due], [r[1] for r in bad]), (['n1'], ['n4']))
+
+    def test_every_real_row_has_a_date(self):
+        with open(os.path.join(t.ROOT, 'docs', 'watchlist.md'), encoding='utf-8') as f:
+            rows, _ = t.watch_rows(f.read())
+        self.assertGreater(len(rows), 20)
+        self.assertEqual(t.due_rows(rows, '2000-01-01'), ([], []))
+
+
+class News(unittest.TestCase):
+    """Status pages change quietly: the Middleton FAQ, not a post, said n63's north end was unbuilt."""
+    def test_page_text_skips_scripts(self): self.assertEqual(news.text('<script>x=1</script><p>Phase&nbsp;4: <b>TBD</b></p><p>Open</p>'), ['Phase 4: TBD', 'Open'])
+    def test_changed_line(self): self.assertEqual(news.changes(['Phase 4: TBD', 'Rules'], ['Rules', 'Phase 4: open']), ['- Phase 4: TBD', '+ Phase 4: open'])
+    def test_moved_line_is_not_news(self): self.assertEqual(news.changes(['One', 'Two'], ['Two', 'One']), [])
+    def test_new_issue_link(self): self.assertEqual(news.links('<a href="/a.pdf">Nov</a><a href="/x">Home</a>', r'\.pdf'), ['Nov  /a.pdf'])
+    def test_topic(self):
+        self.assertTrue(news.TOPIC.search('a new shared-use path'))
+        self.assertFalse(news.TOPIC.search('school committee vote'))
 
 
 class App(unittest.TestCase):

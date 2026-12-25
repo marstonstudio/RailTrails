@@ -7,8 +7,10 @@
   python3 -I tools/trails.py osm S W N E             list mapped paths and parking in a small box
   python3 -I tools/trails.py review ID [new.json]    build a before/after map page in .scratch/review/ID
   python3 -I tools/trails.py untracked DIR [--fetch] find mapped paths that no trail covers
+  python3 -I tools/trails.py missing DIR             find mapped pieces of our own trails that our lines lack
+  python3 -I tools/trails.py due [YYYY-MM-DD]        list watchlist rows to recheck and decisions still waiting
 """
-import argparse, collections, glob, json, math, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, collections, datetime, glob, json, math, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEOM = os.path.join(ROOT, 'data', 'trail-geometry')
@@ -388,6 +390,85 @@ def cmd_untracked(a):
     return 0
 
 
+def scan_ways(folder):
+    ways = {}
+    for f in glob.glob(os.path.join(folder, 't*.json')):
+        with open(f) as fh:
+            for e in json.load(fh)['elements']:
+                if e['type'] == 'way' and e.get('geometry'):
+                    ways[e['id']] = (e.get('tags', {}), [(p['lat'], p['lon']) for p in e['geometry'] if p])
+    return ways
+
+
+def missing(entries, geometry, ways, skip=()):
+    """Mapped pieces that share a trail's name, or carry on from the end of its line, but that no line covers."""
+    ours = Near([p for g in geometry.values() for s in g['segments'] + (g.get('roadSegments') or []) for p in fill(s)])
+    names = {n.lower(): e['id'] for e in entries for n in [e['name']] + (e.get('osmNames') or [])}
+    ends = [(s[k], i) for i, g in geometry.items() for s in g['segments'] for k in (0, -1)]
+    out = []
+    for w, (t, s) in ways.items():
+        if str(w) in skip or len(s) < 2 or length(s) < .1 or t.get('access') in ('private', 'no') or t.get('bicycle') == 'no' or t.get('footway') in ('sidewalk', 'crossing'):
+            continue
+        pts = fill(s, .02)
+        gap = length(s) * sum(not ours.within(p, .02) for p in pts) / len(pts)
+        if gap < .1:
+            continue
+        i = names.get(t.get('name', '').lower())
+        if not i and t.get('highway') == 'cycleway' and t.get('surface') not in ('dirt', 'ground'):
+            i = next((i for p, i in ends if min(abs(p[0] - q[0]) for q in (s[0], s[-1])) < .0006 and min(dist(p, s[0]), dist(p, s[-1])) < .015), None)
+        if i:
+            out.append((i, gap, w, t, s))
+    return out
+
+
+def cmd_missing(a):
+    ways = scan_ways(a.dir)
+    if not ways:
+        print('no downloaded areas in', a.dir, '(run untracked DIR --fetch first)')
+        return 1
+    with open(os.path.join(ROOT, 'tools', 'left-out.json')) as f:
+        skip = json.load(f)
+    entries = load_entries()[0]
+    found = collections.defaultdict(list)
+    for m in missing(entries, load_geometry(), ways, skip):
+        found[m[0]].append(m)
+    names = {e['id']: e['name'] for e in entries}
+    for i, rows in sorted(found.items(), key=lambda x: -sum(m[1] for m in x[1])):
+        print(f'{i} {names.get(i)}: {sum(m[1] for m in rows):.1f} mi')
+        for _, gap, w, t, s in sorted(rows, key=lambda m: -m[1]):
+            print(f"    {gap:.2f} mi  way {w}  {t.get('name', '(no name)')}  {t.get('highway')}  surface={t.get('surface', '?')}  {s[0][0]:.4f},{s[0][1]:.4f} > {s[-1][0]:.4f},{s[-1][1]:.4f}")
+    print(f'{len(found)} trails. Mapped is not proof of built: check the trail group. Put pieces left out on purpose in tools/left-out.json')
+    return 0
+
+
+def watch_rows(text):
+    """(date, trail, what) for each row of the Open questions table, and the rows waiting for a decision."""
+    def table(title):
+        part = text.split(f'## {title}\n', 1)[1].split('\n## ', 1)[0]
+        return [[c.strip() for c in x.strip().strip('|').split(' | ')] for x in part.split('\n') if x.startswith('| ')][1:]
+    return [tuple(r[:3]) for r in table('Open questions')], table('Waiting for a decision')
+
+
+def due_rows(rows, today):
+    bad = [r for r in rows if r[0] != 'on hold' and not re.fullmatch(r'20\d\d-[01]\d-[0-3]\d', r[0])]
+    return sorted(r for r in rows if r not in bad and r[0] != 'on hold' and r[0] <= today), bad
+
+
+def cmd_due(a):
+    with open(os.path.join(ROOT, 'docs', 'watchlist.md'), encoding='utf-8') as f:
+        rows, waiting = watch_rows(f.read())
+    due, bad = due_rows(rows, a.today or str(datetime.date.today()))
+    for r in waiting:
+        print('WAITING ', '  '.join(r))
+    for r in due:
+        print('DUE     ', '  '.join(r))
+    for r in bad:
+        print('NO DATE ', '  '.join(r))
+    later = sorted(r[0] for r in rows if r not in due and r not in bad and r[0] != 'on hold')
+    print(f"{len(rows)} open questions: {len(due)} due, next on {later[0] if later else 'none'}. {len(waiting)} waiting for a decision")
+    return 1 if bad else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
@@ -405,6 +486,8 @@ def main(argv=None):
     s = cmd('review', cmd_review); s.add_argument('id'); s.add_argument('new', nargs='?')
     s = cmd('untracked', cmd_untracked); s.add_argument('dir'); s.add_argument('--fetch', action='store_true')
     s.add_argument('--min', type=float, default=2.5); s.add_argument('--radius', type=float, default=100)
+    s = cmd('missing', cmd_missing); s.add_argument('dir')
+    s = cmd('due', cmd_due); s.add_argument('today', nargs='?')
     a = p.parse_args(argv)
     return a.fn(a)
 

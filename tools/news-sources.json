@@ -1,0 +1,27 @@
+{
+ "feeds": [
+  {"name": "StreetsblogMASS", "url": "https://mass.streetsblog.org/wp-json/wp/v2/posts", "since": "2026-12-23"},
+  {"name": "NH Rail Trails Coalition", "url": "https://nhrtc.org/nhrtc-core/wp-json/wp/v2/posts", "since": "2026-12-19", "all": true},
+  {"name": "Wachusett Greenways", "url": "https://www.wachusettgreenways.org/wordpress/wp-json/wp/v2/posts", "since": "2026-12-19", "all": true},
+  {"name": "Eastern Trail Alliance", "url": "https://www.easterntrail.org/wp-json/wp/v2/posts", "since": "2026-08-01", "all": true},
+  {"name": "Farmington Valley Trails Council", "url": "https://fchtrail.org/wp-json/wp/v2/posts", "since": "2026-08-01", "all": true},
+  {"name": "Dorchester Reporter", "url": "https://www.dotnews.com/wp-json/wp/v2/posts", "since": "2026-12-01"},
+  {"name": "Cambridge/Somerville Independent", "url": "https://csindie.com/wp-json/wp/v2/posts", "since": "2026-12-01"}
+ ],
+ "pages": [
+  {"name": "CT Greenways Council News issues", "url": "https://cttrails.uconn.edu/cgc/", "links": "\\.pdf"},
+  {"name": "Bruce Freeman newsletter issues", "url": "https://brucefreemanrailtrail.org/our-newsletter", "links": "\\.pdf|newsletter"},
+  {"name": "Vermont trail updates", "url": "https://railtrails.vermont.gov/trail-updates/"},
+  {"name": "Middleton FAQ (n63)", "url": "https://www.middletonrailtrail.org/faq"},
+  {"name": "Danvers extension (n62)", "url": "https://www.danversrailtrail.org/extension"},
+  {"name": "Kennebec Valley, Oakland (n88)", "url": "https://www.oaklandme.gov/resources/kv-rail-trail"},
+  {"name": "Eastern Trail expansion (n32)", "url": "https://www.easterntrail.org/trail-expansion/"},
+  {"name": "Mass Central Rail Trail home", "url": "https://www.masscentralrailtrail.org/"},
+  {"name": "Cape Cod National Seashore conditions (n128)", "url": "https://www.nps.gov/caco/planyourvisit/conditions.htm"},
+  {"name": "Cross NH trail conditions (n114)", "url": "https://xnhat.org/trail-conditions"}
+ ],
+ "browser": [
+  {"name": "East Coast Greenway news (ME to CT, RI)", "url": "https://greenway.org/news-events/news/"},
+  {"name": "State page for the Neponset River Greenway (n107)", "url": "https://www.mass.gov/info-details/neponset-river-reservation-and-greenway-project"}
+ ]
+}

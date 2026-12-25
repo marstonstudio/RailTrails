@@ -1,95 +1,71 @@
 # Watchlist
 
-Leads and open questions, one row per trail. **Any session that processes news or touches a trail updates its row here.** Remove a row when nothing is left to watch.
+What still needs an answer. Finished reviews and the reasons behind them are in `trail-history.md`.
 
-Trust, highest first: the user rode it or knows it; the trail's own group, town or state; news or a grant list; a map alone. A map alone never proves a trail is built.
+- **Every open question has a next-check date.** `python3 -I tools/trails.py due` lists what is due; the tests fail if a row has no date.
+- When a row is checked, set the next date, or remove it and record the outcome in `trail-history.md`.
+- Trust, highest first: the user rode it or knows it; the trail's own group, town or state; news or a grant list; a guide or map alone. A map alone never proves a trail is built.
+- "Page watched" means `tools/news.py` compares that page every week.
 
-## Due dates
+## Waiting for a decision
 
-The Saturday news check reports rows whose date has passed. After checking, set the next date or remove the row.
+Openings and gaps that may change the map. A row stays, and is repeated in every weekly report, until the user decides.
 
-| Next check | Trail | What should have happened |
+| Found | Trail | What | Suggestion |
+|---|---|---|---|
+| 2026-12-25 | `n67` Quinebaug Valley | 1.5 mi through Southbridge is mapped but not on our line; the town held a ribbon-cutting (Nov 7, probably 2025) | Review first |
+| 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
+| 2026-12-25 | `n52` Delaware & Hudson | 1.4 mi more mapped near West Pawlet (ways 408755856, 1523626011); guides still describe a 4 mi gap in New York | Review |
+| 2026-12-25 | `n48` Farmington Canal | 0.5 mi in New Haven and 0.4 mi in Plainville mapped, joining our line | Review |
+| 2026-12-25 | `n14` Mason–Greenville | 1.1 mi mapped south across the Massachusetts line, unpaved | Review |
+| 2026-12-25 | `n45` Cape Cod Rail Trail | 0.7 mi paved past our Wellfleet end (way 1049434757) | Review |
+| 2026-12-25 | `n25` `n72` `n31` `n65` `n11` `n04` | Pieces of 0.2 to 0.5 mi mapped but not on our lines | Review together |
+| 2026-12-25 | Woonasquatucket River Greenway, Providence RI | East Coast Greenway reports new pieces finished in 2026; about 3 mi of it is mapped and none is on our map | Review as a new trail |
+| 2026-12-24 | New trails | Captain John Bissell (~5 mi, CT), Moosup Valley/Trestle (CT/RI), Albuquerque Ave (NH), Martha's Vineyard roadside paths, Ware River Rail Trail north of Barre (~8.8 mi, surface not checked) | Pick any to review |
+
+## Open questions
+
+| Next check | Trail | What to look for |
 |---|---|---|
-| 2027-01-15 | `n88` Kennebec Valley | Last 2.3 mi into Oakland was due summer 2026 |
-| 2027-01-15 | `n48` Farmington Canal | New Haven lower State Street link was due late 2026 |
-| 2027-04-01 | `n48` Farmington Canal | Plainville Phase 1 due by winter 2027 |
-| 2027-04-01 | `n62` Danvers | Maple St crossing, under way since late 2024 |
-| 2027-06-15 | `n63` Middleton | Phase 4, Essex St north to North Andover: no date given, check middletonrailtrail.org/faq |
-| 2027-06-15 | `n26` Air Line | East Hampton boardwalk, construction expected spring 2027 |
-| 2027-06-15 | `n45` Cape Cod Rail Trail | Yarmouth/Barnstable extension opening in 2027 |
-| 2027-06-15 | `n120` Independence Greenway | Extension to Endicott St opening in 2027 |
-| 2027-06-15 | `n100` Sudbury–Hudson | Wayland–Sudbury construction in 2027 |
+| 2027-01-15 | `n105` Belchertown | Jabish Brook trestle rebuild was due December 2026: open again? |
+| 2027-01-15 | `n88` Kennebec Valley | Last 2.3 mi into Oakland: phase 1 done Oct 2025, phase 2 was due summer 2026 (page watched). Bingham landowner dispute settled? |
+| 2027-04-01 | `n48` Farmington Canal | Plainville Phase 1 (Town Line Rd to Norton Park) due by winter 2027; Phase 2 began 2026-12-07; whole gap ~2030 |
+| 2027-04-01 | `n107` Neponset | Edgewater Greenway, Mattapan, 0.5 mi: state says under construction, OSM shows it as path since Sept 2026 (ways 1112585626, 1560233404). Second path near Mattapan station (1413408873, 1413408876) |
+| 2027-04-01 | `n123` Ossipee Link | Path in OSM yet? The line is the adjacent rail. More phases toward Conway |
+| 2027-04-01 | `n94` Marblehead | Resurfacing planned (~$10M, not funded): surface change? |
+| 2027-06-15 | `n04` / `n119` Lynn | Any more of the Northern Strand link to Nahant Beach built |
+| 2027-06-15 | `n06` Wakefield–Lynnfield | Phase 1 construction in 2027; add once built |
+| 2027-06-15 | `n14` Mason–Greenville | Gravel lot near Morse Rd by the state line: find its location |
+| 2027-06-15 | `n26` Air Line | East Hampton boardwalk, construction expected spring 2027. Pomfret–Putnam stone dust, planned 2026, done? |
+| 2027-06-15 | `n29` Concord–Lake Sunapee | Warner Exit 8 and Exit 9 pieces (clsrt.org) |
+| 2027-06-15 | `n32` Eastern Trail | 2.7 mi south of Kennebunk in design (page watched); Saco–Biddeford gap only studied |
+| 2027-06-15 | `n39` / `n125` Northampton | Easthampton pavement repairs; four trail bridges to be repaired in Leeds |
+| 2027-06-15 | `n45` Cape Cod Rail Trail | Yarmouth/Barnstable extension opening in 2027 (OSM ways 1366074866, 1367938476) |
+| 2027-06-15 | `n100` / `n98` Wayland–Sudbury | DCR construction in 2027; would replace a 3.5 mi road link |
 | 2027-06-15 | `n115` Coastal Trails | Riverwalk Connector breaks ground, Route 1 sidepath opens in 2027 |
+| 2027-06-15 | `n120` Independence Greenway | Extension to Endicott St (1.25 mi) opening in 2027 |
+| 2027-06-15 | `n124` Topsfield | Northern half reported rough (Mar 2026): resurfaced? Boxford 1.5 mi in design |
 | 2027-06-15 | `n126` North Central Pathway | Route 140 bridge breaks ground in 2027 |
-| 2027-06-15 | `n128` Province Lands | Provincetown Route 6 path breaks ground in 2027 |
-| 2027-06-15 | `n06` Wakefield–Lynnfield | Phase 1 construction in 2027 |
-| 2027-06-15 | Whole ~100 mi area | Twice-yearly search for untracked trails (`tools/trails.py untracked`), then again in December |
-| 2027-10-31 | `n114` Ammonoosuc | Oxbow Drive to Wing Road due October 2027 |
+| 2027-06-15 | `n128` Province Lands | Provincetown Route 6 path breaks ground in 2027 (conditions page watched) |
+| 2027-06-15 | Clinton, Mass Central | 1 mi, Rauscher Farm to Berlin line, opening 2027; under 2.5 mi, not tracked |
+| 2027-06-15 | Marion Pathway | ~4 mi on from `n121`, was to start late 2026 |
+| 2027-06-15 | Mill River Greenway | 2.4 mi, Williamsburg to Northampton, began Oct 2026; would join `n125` |
+| 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131`. No lot found: `n09` `n17` `n95` |
+| 2027-06-15 | Whole ~100 mi area | Twice-yearly `untracked --fetch`, then `missing`; again in December |
+| 2027-10-31 | `n114` Ammonoosuc | About 2.3 mi, Oxbow Drive to Wing Road, due Oct 2027; Bath–Lisbon resurfacing (page watched) |
 | 2027-11-30 | `n93` Twin Cities | Phase 2, about 3 years from November 2024 |
-
-## OSM watchlist (potential changes to re-check periodically)
-
-Things that are mapped or reported but not yet confirmed. Check these against Overpass (and the newsletter / MassTrails sources) every so often — e.g. whenever a new `sources/penna/` newsletter is processed — and update the entry or remove it once settled. Unbuilt or unconfirmed path should not be added to geometry (see the `n100` Hudson–Berlin lesson above).
-
-| Item | What to look for | Last checked |
-|---|---|---|
-| `n48` Farmington Canal Heritage Trail (CT) | Reviewed 2026-12-24: added 1.6 mi through downtown New Haven to the Canal Dock Boathouse (opened May 2025). The Southington piece added 2026-11-27 is confirmed open to Aircraft Rd (41.6398). To watch: Plainville gap (41.640 to 41.695) — Phase 1, Town Line Rd to Norton Park, due fall 2026/winter 2027; Phase 2, Northwest Dr to Route 72, began 2026-12-07; the rest in planning; Aircraft Rd to Town Line Rd waits on the railroad's lease; completion ~2030. New Haven's lower State Street link was due late 2026 and may move the line slightly. Pre-edit files in `.scratch/farmington-20261224/`. | 2026-12-24 |
-| Southampton Greenway (not tracked) | MassDOT design hearing 2026-12-15 (project 613484), 3.9 mi, unbuilt. Add once built. | 2026-11-27 |
-| `n105` Belchertown Greenway middle gap (~42.266–42.285, apparently MCRT section 1C, MassDOT project 612245, funded for construction) | Trail lines **removed** here 2026-11-27 (no named OSM trail; only the on-road line remains). Add back once built/mapped. Southern piece appears to be gap-study section 1D (unimproved dirt). | 2026-11-27 |
-| Belmont Community Path (not tracked) | Right-of-way approved 2026-08-10; now a MassDOT construction project, unbuilt. | 2026-11-27 |
-| `n120` / `n62` Peabody Route 1 bridge (Independence Greenway ↔ Danvers Rail Trail) | Bridge contract approved, unbuilt. Greenway extension to Endicott St (1.25 mi) expected to open 2027. | 2026-12-23 |
-| `n06` Lynnfield/Wakefield phase 1 | Construction about to begin (2027). Streetsblog 2026-12-23 says a 1 mi segment; earlier 1.8 mi. Add geometry once built. | 2026-12-23 |
-| `n45` Cape Cod Rail Trail → Yarmouth/Barnstable (3 mi per Streetsblog 2026-12-23) | Under construction, expected to open 2027. | 2026-12-23 |
-| `n04` Northern Strand Lynn extension | Added 2026-12-23: 1.9 mi from OSM through downtown Lynn to about 42.455,-70.937; declared length now 12 mi. Check for a further link to `n119`. | 2026-12-23 |
-| `n122` Sandwich Service Road Trail → canal path / Cape Cod Rail Trail links | Added 2026-12-07 (OSM, 4 mi). Both connections are only in design. | 2026-12-07 |
-| Marion Pathway (~4 mi on from `n121`), Clinton MCRT (Rauscher Farm → Berlin line), MCRT Wayland 1 mi (`n98`) | Construction pending/funded; add or extend once built. | 2026-12-07 |
-| `n103` New Braintree → Barre Plains (Tanner-Hiller Airport) | Opened Sept 2026 (MCRT Alliance). Changed 2026-12-24: the line had crossed the Ware River (42.3517,-72.1370) where there is no bridge (in design, per the MCRT Alliance). Removed that stretch, added the 0.28 mi piece from McEvoy Rd (left out on 2026-12-11 as a likely access path) and a 3.5 mi road route around. Restore the direct line once the bridge is built. Pre-edit files in `.scratch/jumps-20261224/`. (The Ware Grenville Park Connector, OSM way 1562757979, was added to `n104`.) | 2026-12-24 |
-| Mill River Greenway, Williamsburg → Northampton (not tracked, 2.4 mi) | Work began Oct 2026, just under the length bar. | 2026-12-11 |
-| `n123` Conway Branch Rail Trail — Ossipee Link | Added 2026-12-12 (opened 11-20). The path is not in OSM yet, so the cached line is the adjacent rail (`railway=disused`) from Moultonville Rd to Route 16, 2.76 mi. Replace with the path's own line once mapped. First phase of a planned 21 mi to Conway; extend as built. | 2026-12-12 |
-| `n115` Coastal Trails Network | Amesbury Riverwalk Connector to the Ghost Trail (breaks ground 2027; would replace a road connector). Route 1 Salisbury 2.5 mi sidepath linking to the Marsh and Ghost Trails expected 2027. | 2026-12-23 |
-| `n102` Mass Central RT — Barre-Rutland | Reviewed 2026-12-24: 8.3 mi of trail (listed 8.8). Its road link now runs only from the Ware River bridge to Barre Plains (2.55 mi, matching the MCRT Alliance's road route 53618159); the 3.2 mi on to Wheelwright was removed because `n103` covers it. To watch: the remaining Barre gap (rail-with-trail beside Vernon Ave by East Quabbin Land Trust, and a possible route from Barre Depot Rd to White Valley by Wachusett Greenways; neither built). The Powder Mill Pond pin is on an unnamed OSM parking aisle that matches the Alliance's directions. Pre-edit files in `.scratch/barre-20261224/`. | 2026-12-24 |
-| Parking pins | Reviewed 2026-12-24: 24 pins 0.45 to 5 mi off their trails (addresses geocoded to the wrong point of a long road) were moved to lots beside them, and the `n09` one removed (TrailLink says there is parking near Range and Hampshire Rds; no lot found). Unnamed OSM lots, less certain: Rt 181 (`n105`), Franklin (`n15`), Simsbury (`n73`), Hinsdale (`n33`), Rochester (`n37`). `n103`'s depot pin is where the trail crosses Hardwick Rd. When adding parking, check its distance to the trail line. Pre-edit files in `.scratch/parking-20261224/`. | 2026-12-24 |
-| `n62` Danvers Rail Trail / `n63` Middleton connection | Reviewed 2026-12-24: now 6.3 mi with the Wenham piece and the 0.6 mi branch to Maple St (0.1 mi of it drawn from the old railbed, not mapped as path). Left out: about 1.5 mi Maple St to `n63` (OSM ways 1507586698, 1507586704, 1507586697; dirt or unconfirmed). Maple St crossing work began late 2024; add once open. Status page: danversrailtrail.org/extension. Pre-edit files in `.scratch/danvers-20261224/`. | 2026-12-24 |
-| `n124` Topsfield Linear Common | Added 2026-12-24 (OSM, 4.3 mi). Northern half reported rough (Mar 2026); check for resurfacing. Boxford's 1.5 mi extension beyond it is in design (2026 grant). | 2026-12-24 |
-| Ware River Rail Trail north of Barre (~8.8 mi in OSM, not tracked) | Possible addition; open status and surface not checked. | 2026-12-11 |
-| `n17` Rockingham Fremont Branch | Reviewed 2026-12-24: trimmed to Epping–Fremont (4.8 mi) on the user's decision, because the 13 mi on to Windham is loose sand with ATVs. Extend only if it is resurfaced. No Epping parking listed: public lots there weren't confirmed. Pre-edit files in `.scratch/rockingham-20261224/`. | 2026-12-24 |
-| `n13` / `n18` Blackstone River Greenway / Bikeway | Split at the state line 2026-12-24 (both had held the whole RI line). `n13`: Worcester–Millbury and the Uxbridge towpath; the Uxbridge–Blackstone part is only in `n15`. `n18`: Woonsocket–Lonsdale and the Providence waterfront, with the 6.9 mi street link as `roadSegments`. Extend as gaps are built. How the towpath rides on a hybrid is unknown; the user kept it. Pre-edit files in `.scratch/blackstone-20261224/`. | 2026-12-24 |
-| `n29` Concord–Lake Sunapee Rail Trail | Reviewed 2026-12-24: 7 mi built in six sections (listed 35 was the plan). Added Bagley–Exit 8, the Contoocook library extension and Newbury Harbor (0.4 mi, cut from the old railbed's OSM way using the group's map). Next to watch at clsrt.org: Warner Exit 8 (needs $600k match), Warner Exit 9 crossing (final design), more in Concord. The railbed between sections is unfinished and partly private; leave it out. Pre-edit files in `.scratch/sunapee-20261224/`. | 2026-12-24 |
-| `n32` Eastern Trail (ME) | Reviewed 2026-12-24: 22.4 mi off-road, Kennebunk to South Portland (listed 65 was the whole Kittery route). Added the Scarborough gap section (opened 2026-08-06) in place of the road detour; Biddeford–Saco and Eastern Road are `roadSegments`. To watch at easterntrail.org/trail-expansion: 2.7 mi south of Kennebunk (0.7 mi Alewive Rd–Alfred Rd, 2.0 mi in Wells/North Berwick; in design) and the 3 mi Saco–Biddeford gap (feasibility study only). Pre-edit files in `.scratch/eastern-20261224/`. | 2026-12-24 |
-| `n88` Kennebec Valley Trail (ME) | Reviewed 2026-12-24: added the southern 23 mi, which OSM names "Madison Branch Rail Trail" (now an alias); kept on the user's decision despite ATVs and sandy stretches. Left out: the last 2.3 mi into Oakland (44.586 to 44.555, OSM way 331321761). OSM tagged it as trail before it was built; the town said phase 2 was due summer 2026 (oaklandme.gov/resources/kv-rail-trail). Add once confirmed. Also check whether the Bingham landowner dispute (2023) is settled. Pre-edit files in `.scratch/kennebec-20261224/`. | 2026-12-24 |
-| `n15` / `n18` at the Rhode Island line | Added 2026-12-24: the paved link that opened Dec 2024 (0.24 mi on `n15`, 0.11 on `n18`), so the two now meet at 42.0161,-71.5305. Left out: a 0.08 mi side path into Roosevelt Park and a 0.04 mi stub toward the river. Watch for a bridge joining the stub to `n15`'s eastern part (42.0166,-71.5291). | 2026-12-24 |
-| `n10` Potanipo, `n08` Windham, `n11` Upper Charles | Lengths corrected 2026-12-24 (4, 4.3, 13.9 mi); lines were right. `n10`: the Brookline Rail Trail to the north was left out (camp section between them posted private, 2024). `n11`: OSM shows another 0.26 mi in Sherborn (42.2397 to 42.2363, way 999594600), not checked. Pre-edit files in `.scratch/fourfixes-20261224/`. | 2026-12-24 |
-| `n26` Air Line State Park Trail (CT) | Reviewed 2026-12-24: 53.2 mi (listed 22 was wrong). The 7.2 mi Thompson section to the MA line was dropped on the user's decision: railroad ballast, mountain bikes advised; add back only if resurfaced. To watch: East Hampton boardwalk over the Portland gap (41.5655, -72.545 to -72.542; construction expected spring 2027), and stone dust planned for Pomfret–Putnam in 2026 (not confirmed done). About half the line is unnamed in OSM, so name searches miss it. Pre-edit files in `.scratch/airline-20261224/`. | 2026-12-24 |
-| `n44` Columbia Greenway (Westfield) | Reviewed 2026-12-24: 3 mi rail trail (listed 6.5 was wrong) plus the 1.7 mi Westfield River Levee Trail (opened 2025), added on the user's decision; no direct ramp between them confirmed. Left out: a dirt continuation of the levee west of 42.129,-72.757 (OSM way 1266558637). To watch: about 4.8 mi north to the Southampton line, still active freight rail; only a feasibility study so far. Pre-edit files in `.scratch/columbia-20261224/`. | 2026-12-24 |
-| `n114` Ammonoosuc Rail Trail (NH) | Reviewed 2026-12-24: 23.5 mi (listed 27.5 was wrong). Added the open 2.1 mi from Littleton to Oxbow Drive, Bethlehem (OSM ways 18844684, 303005614, 1560202623; unnamed there, so name searches miss them). To watch: about 2.1 mi more, Oxbow Drive to near Wing Road (state track-removal job, due to start Nov 2026 and finish Oct 2027), and resurfacing between Bath and Lisbon in 2027. Conditions: xnhat.org/trail-conditions. Pre-edit files in `.scratch/ammonoosuc-20261224/`. | 2026-12-24 |
-| `n112` Nickerson State Park | Reviewed 2026-12-24: 7.4 mi. Added Middle Trail, the northern half of Ober Trail and the south side of Ruth Pond Trail (OSM ways 230596837, 166384772, 517051659, 1350213300, 164960222). Guides say 8 mi. No recent word on pavement condition. Pre-edit files in `.scratch/nickerson-20261224/`. | 2026-12-24 |
-| `n109` Wompatuck State Park | Reviewed 2026-12-24: 18.7 mi, all paved but 0.2 mi of unpaved path the user rode (the state's "12 miles" is lower, reason unknown). Checked against the user's ride of 2026-08-11 and the Friends of Wompatuck 2021 map (friendsofwompatuck.org). Removed a dirt path (OSM way 31669956), added the paved stretch to South Field (9261130). Left out: unpaved James Hill Lane and Ayer's Lane to the north. Pre-edit files in `.scratch/wompatuck-20261224/`. | 2026-12-24 |
-| `n96` Whitney Spur Rail Trail | Reviewed 2026-12-24: 2 mi, ending at Wompatuck's paved road (42.2249,-70.8542); the listed 1.6 leaves out the paved 0.4 mi at the park end. The line had run 0.57 mi further on an unpaved park path (OSM ways 298830622, 31653773): the 0.2 mi the user rode on 2026-08-11 moved to `n109`, the rest removed. Sources disagree on whether station parking is free or $4. Pre-edit files in `.scratch/whitney-20261224/`. | 2026-12-24 |
-| `n95` Somerville Community Path | Reviewed 2026-12-24: 5.1 mi, Alewife to Paul Revere Park (the listed 3.2 was Somerville's own path only). Added the rest of Cambridge's Linear Park and the connector to the Minuteman, 0.8 mi from OSM. Linear Park was closed from 2025-10-27 and reopened 2026-12-23 after a rebuild (csindie.com, and the user). Minor work remains, including the Harvey St crossing; no further closure expected. No parking listed at Paul Revere Park: no lot found there. Pre-edit files in `.scratch/somerville-20261224/`. | 2026-12-24 |
-| `n22` Peterborough Rail Trail (NH) | Reviewed 2026-12-24: 5.9 mi of trail plus 2.1 mi of town streets, now `roadSegments` (the line had shown all 8 mi as trail). Covers the Common Pathway and the Old Railroad Trail; the last 1.4 mi to Forest Rd (also called Powder Mill Pond Rail Trail) is rough with roots, kept on the user's decision. The Jaffrey side was undeveloped as of Jan 2026. Pre-edit files in `.scratch/peterborough-20261224/`. | 2026-12-24 |
-| `n100` Mass Central RT — Sudbury-Hudson | Reviewed 2026-12-24: 7.6 mi, one line from OSM in place of 12 overlapping pieces (route unchanged; matches the user's rides). Ends at the Wilkins St lot, where `n03` takes over. The South Sudbury lot is an unnamed OSM lot, not confirmed public. To watch: DCR plans to build Wayland–Sudbury in 2027 (1.4 mi on this side, OSM way 1365222408 and neighbors); it would replace the 3.5 mi road link. West of Priest St is still design only. Pre-edit files in `.scratch/sudbury-20261224/`. | 2026-12-24 |
-| `n46` Old Colony Rail Trail (Cape Cod) | Reviewed 2026-12-24: 6.9 mi of trail (listed 9.4 was wrong) plus 1 mi of Chatham streets, now `roadSegments`. The declared point was 9.6 mi off the trail and was moved onto it. The path beside George Ryder Rd (MassTrails grants 2022 and 2023) is in OSM and kept as trail. Town sites not checked for conditions. Pre-edit files in `.scratch/oldcolony-20261224/`. | 2026-12-24 |
-| `n47` Southwick Rail Trail | Reviewed 2026-12-24: 6.2 mi (listed 8 was wrong), complete, matches OSM and joins `n48` and `n44` with no gap. Pin moved to the Miller Rd lot by Rt 168. Pre-edit files in `.scratch/southwick-20261224/`. | 2026-12-24 |
-| `n34` Cheshire Rail Trail North (NH) | Reviewed 2026-12-24: ends at River Rd South, Walpole (43.0613,-72.4476), 16.2 mi. Cut 4.5 mi north of it on the user's decision: OSM has only abandoned railbed, and an Oct 2026 TrailLink review calls Walpole poor and the last half mile impassable. The state still lists it to North Walpole. Extend if rebuilt. The Blackjack Crossing pin is where the trail crosses the road; TrailLink lists parking there, no lot is mapped. Pre-edit files in `.scratch/jumps-20261224/`. | 2026-12-24 |
-| `n93` Twin Cities Rail Trail | Reviewed 2026-12-24: added the Phase 3 end to Water St, Leominster (opened Nov 2025); 0.28 mi of Fitchburg streets are `roadSegments`. To watch: Phase 2 to the downtown Fitchburg station (contract awarded Nov 2024, about 3 years; no 2026 status found). Pre-edit files in `.scratch/jumps-20261224/`. | 2026-12-24 |
-| `n20` Goffstown Rail Trail (NH) | Reviewed 2026-12-24: East Union St (0.35 mi) is `roadSegments`; removed a stray service road; extended 0.15 mi in Manchester. The Piscataquog Trail beyond is not tracked. Pre-edit files in `.scratch/jumps-20261224/`. | 2026-12-24 |
-| `n39` Manhan Rail Trail | Reviewed 2026-12-24: 8.8 mi. Added 1.3 mi through downtown Northampton (mostly unnamed in OSM, so name searches miss it), ending at Union Station (42.3188,-72.6270), where `n49` begins. Removed a stray 0.1 mi piece by Ferry St. Easthampton pavement repairs are grant-funded (2024, 2026); not confirmed done. Ends at Coleman Rd until the Southampton Greenway is built. Pre-edit files in `.scratch/manhan-20261224/`. | 2026-12-24 |
-| `n125` Northampton Rail Trail (Florence & Leeds) | Added 2026-12-24 (OSM, 5.4 mi), from `n49` at 42.3282,-72.6323 to the Haydenville line (42.3690,-72.7008). OSM calls it the Francis P. Ryan section of the Norwottuck. Both parking lots are unnamed OSM lots, not confirmed. To watch: four trail bridges to be repaired (2025 grant), and the Mill River Greenway continuing from the Haydenville end. Pre-edit files in `.scratch/leeds-20261224/`. | 2026-12-24 |
-| `n49` Norwottuck Rail Trail | Length corrected 2026-12-24 to 11.4 mi, Union Station to the Belchertown end (listed 10). The cached line sums to 12.1 because some OSM pieces overlap; the route is right. | 2026-12-24 |
-| `n126` North Central Pathway (Gardner/Winchendon) | Added 2026-12-24 (OSM, 7.9 mi paved; TrailLink's 11.2 counts unpaved and planned parts). Road link by Old Gardner Rd is `roadSegments`. Left out: the ~1.5 mi dirt stretch south of Route 140 (Heywood Branch). To watch: the Gardner extension with a Route 140 bridge (design hearing 2026-06-16; bridge expected to break ground 2027). TrailLink mentions a review of a rough stretch near Route 140. | 2026-12-24 |
-| `n127` Myles Standish State Forest Bike Paths | Added 2026-12-24 (OSM, 15.2 mi; guides say 15). About 5 mi, including Rocky Pond Path, has no surface tag in OSM; bikeitorhikeit.org calls it paved. No closure notice found. | 2026-12-24 |
-| `n128` Province Lands Bike Trail | Added 2026-12-24 (OSM, 8 mi; TrailLink 7.6). NPS conditions page (nps.gov/caco/planyourvisit/conditions.htm) lists it open. To watch: a Provincetown Route 6 path, breaking ground 2027. | 2026-12-24 |
-| `n129` Charter Oak Greenway (CT) | Added 2026-12-24 (OSM, 13.4 mi plus 2 mi of streets and sidewalks as `roadSegments`; TrailLink 16.5). The street links were routed over OSM, not confirmed as the signed route. Not mapped: downtown Hartford west to Capitol Ave. Ends 0.09 mi from `n42`. Left out: the Captain John Bissell Trail (~5 mi), a possible addition. | 2026-12-24 |
-| `n130` Windsor Locks Canal State Park Trail (CT) | Added 2026-12-24 (OSM, 5.5 mi: 4.7 towpath, 0.8 Route 190 bridge path). Seasonal, April 1 to November 14. | 2026-12-24 |
-| `n131` Bare Cove Park Paths (Hingham) | Added 2026-12-24 (OSM, 5.8 mi, asphalt paths connected inside the park only; e-bikes prohibited). Left out: 2.4 mi across the river in Weymouth (Great Esker Park side). Both lots are unnamed in OSM. | 2026-12-24 |
-| Untracked-path scan (2026-12-24) | Not added, the user's to pick: Moosup Valley/Trestle Trail (CT/RI; RI half dirt, may be partly closed), Albuquerque Ave path (Litchfield NH, roadside), Martha's Vineyard roadside paths. The scan only covered clusters of about 3 mi or more. | 2026-12-24 |
-| `n101` Mass Central RT — Rutland-Holden line | Review **deferred** by the user (2026-12-07); don't change without asking. Its `distMi` 40 should be about 29. Cached 19.7 mi vs declared 4; its first 8.7 mi segment overlaps `n102` for about 62%, and ~25% of the line wasn't on the OSM ways queried. | 2026-12-07 |
-| `n63` Middleton Rail Trail | Reviewed 2026-12-25: 3 mi. Cut 1.6 mi north of Essex St, mapped in OSM as path but a future phase per middletonrailtrail.org/faq. The Ipswich River crossing uses the Maple St sidewalk (`roadSegments`); MassDOT's Route 62 bridge replacement (project 608522, hearing Jan 2026) includes a trail bridge. | 2026-12-25 |
-| `n107` Neponset River Greenway | Reviewed 2026-12-25: added 1.2 mi to Morrissey Blvd (Tenean Beach link opened July 2025). A second path near Mattapan was under construction in OSM (ways 1413408873, 1413408876). | 2026-12-25 |
-| `n61` Cochituate Rail Trail | Reviewed 2026-12-25: added 0.24 mi to Natick Center station (opened 2026-02-06); 3.8 mi includes a 0.3 mi spur. | 2026-12-25 |
-| `n113` Correllus State Forest | Reviewed 2026-12-25: added the two missing sides of the inner loop, 13.3 mi (state: 10 mi loop + 3 mi loop). | 2026-12-25 |
-| `n119` Lynn Shore & Nahant Beach | Reviewed 2026-12-25: redrawn on the seaside path now in OSM, 3.1 mi, instead of the street. | 2026-12-25 |
-| `n36` Fort Hill Rail Trail (NH) | Reviewed 2026-12-25: 7 mi (line and TrailLink; the state says about 9). Last 0.4 mi to the closed river bridge is `railway=disused` in OSM. | 2026-12-25 |
-| `n14` Mason–Greenville (NH) | 2026-12-25: removed the Pratt Pond Rd pin, 0.47 mi off the trail with no mapped lot. TrailLink describes a gravel lot near Morse Rd by the state line; location not confirmed. | 2026-12-25 |
-
-Reviewed 2026-12-25, nothing to watch: `n03`, `n50`, `n54` (listed lengths corrected), `n57`, `n32` (stray points removed). Every `distMi` but `n101`'s was recalculated. Pre-edit files: `.scratch/open28-20261225/`.
+| 2027-12-15 | Belmont Community Path | ~1 mi, breaks ground 2027 |
+| 2027-12-15 | Border to Boston, Georgetown | 2.5 mi, breaks ground 2027 |
+| 2027-12-15 | `n120` / `n62` Peabody | Route 1 bridge approved, unbuilt |
+| 2027-12-15 | `n63` Middleton | Phase 4, Essex St north to North Andover: no date (FAQ watched) |
+| 2027-12-15 | `n102` / `n103` Barre and Hardwick | Ware River bridge in design; remaining Barre gap; restore the direct line once built |
+| 2027-12-15 | `n122` Sandwich | Links to the canal path and Cape Cod Rail Trail, design only |
+| 2027-12-15 | `n13` / `n15` / `n18` Blackstone | Gaps as built; bridge joining the stub at 42.0166,-71.5291 |
+| 2027-12-15 | `n17` `n26` `n34` rough sections | Fremont Branch south, Thompson and Walpole were cut for surface: resurfaced? |
+| 2027-12-15 | `n44` Columbia Greenway | 4.8 mi north to Southampton, feasibility only |
+| 2027-12-15 | `n105` middle gap | Section 1C, 1.2 mi, design; construction funded 2031 |
+| 2028-01-15 | `n62` / `n63` Danvers gap | Nichols St to Hathorne Ave, MassDOT construction planned 2028 (page watched); Maple St crossing has no date |
+| 2028-01-15 | `n116` / `n117` Derry–Londonderry | Exit 4A tunnel, not before 2028 |
+| 2029-01-15 | Southampton Greenway | 3.9 mi, construction 2029 |
+| 2029-01-15 | Swampscott Rail Trail | Construction 2029–30 |
+| on hold | `n101` Rutland–Holden | Review deferred by the user 2026-12-07; do not change without asking |
