@@ -14,7 +14,6 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | Found | Trail | What | Suggestion |
 |---|---|---|---|
 | 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
-| 2026-12-24 | New trails | Captain John Bissell (~5 mi, CT), Moosup Valley/Trestle (CT/RI), Albuquerque Ave (NH), Martha's Vineyard roadside paths, Ware River Rail Trail north of Barre (~8.8 mi, surface not checked) | Pick any to review |
 
 ## Open questions
 
@@ -44,7 +43,9 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-06-15 | Clinton, Mass Central | 1 mi, Rauscher Farm to Berlin line, opening 2027; under 2.5 mi, not tracked |
 | 2027-06-15 | Marion Pathway | ~4 mi on from `n121`, was to start late 2026 |
 | 2027-06-15 | Mill River Greenway | 2.4 mi, Williamsburg to Northampton, began Oct 2026; would join `n125` |
-| 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131` `n132`. No lot found: `n09` `n17` `n95` |
+| 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131` `n132`. `n133`: exact spots of the Barber Hill Rd, Railroad Ave and Main St lots. `n134`: is the Town Hall lot (2 Liberty Way) open to riders? No lot found: `n09` `n17` `n95` |
+| 2027-12-15 | `n133` / `n27` Coventry, RI | Trestle Trail, state line to Summit: dirt and sand. Paving is conceptual (about $10.75M, no date): scheduled or built? |
+| 2027-12-15 | Ware River Rail Trail, Barre north | 21 mi mapped, not tracked: deep sand, loose rock, ATVs. Any resurfacing? |
 | 2027-06-15 | Whole ~100 mi area | Twice-yearly `untracked --fetch`, then `missing`; again in December |
 | 2027-10-31 | `n114` Ammonoosuc | About 2.3 mi, Oxbow Drive to Wing Road, due Oct 2027; Bath–Lisbon resurfacing (page watched) |
 | 2027-11-30 | `n93` Twin Cities | Phase 2, about 3 years from November 2024 |
