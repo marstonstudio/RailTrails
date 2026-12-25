@@ -1186,7 +1186,7 @@ const NEARBY_TRAILS = [
     parking:[
       { name:'North Point Park, Cambridge', lat:42.3689304, lng:-71.0692181 },
       { name:'Watertown Square lot, Watertown', lat:42.3666949, lng:-71.1828636 },
-      { name:'Newton Boathouse lot, Auburndale/Newton', lat:42.3446237, lng:-71.2597949 },
+      { name:'Carter St lot (fee), Waltham', lat:42.37442, lng:-71.23561 },
     ] },
   { id:'n03', name:'Assabet River Rail Trail',               state:'MA',    miles:12,   distMi:12, surface:'Paved',         lat:42.370, lng:-71.553, url:'https://www.traillink.com/trail/assabet-river-rail-trail/',                        desc:'Marlborough through Hudson, Stow, Maynard & Acton',
     parking:[
@@ -1257,10 +1257,7 @@ const NEARBY_TRAILS = [
     parking:[
       { name:'Windham Depot lot, 6 Depot Rd, Windham', lat:42.8423506, lng:-71.2983744 },
     ] },
-  { id:'n09', name:'Salem Bike-Ped Corridor',                state:'NH',    miles:5.2,  distMi:24, surface:'Paved/Gravel',  lat:42.786, lng:-71.240, url:'https://fsbpc.org',                                                              desc:'Salem to Windham NH — 2 miles paved, rest crushed stone',
-    parking:[
-      { name:'Range Rd lot near Salem-Windham line', lat:42.7845655, lng:-71.2945741 },
-    ] },
+  { id:'n09', name:'Salem Bike-Ped Corridor',                state:'NH',    miles:5.2,  distMi:24, surface:'Paved/Gravel',  lat:42.786, lng:-71.240, url:'https://fsbpc.org',                                                              desc:'Salem to Windham NH — 2 miles paved, rest crushed stone', },
   { id:'n116', name:'Derry Rail Trail',                      state:'NH',    miles:3.6,  distMi:28, surface:'Paved',         lat:42.870, lng:-71.321, url:'https://derryrailtrail.org/',                                                      desc:'Downtown Derry along the former Boston & Maine Manchester-Lawrence branch, connecting directly (no gap) to the Windham Rail Trail at its south end; the planned northern extension to the Londonderry Rail Trail is blocked by the I-93 Exit 4A project and not expected before 2028+',
     parking:[
       { name:'Derry Municipal Center, 14 Manning St, Derry', lat:42.8818556, lng:-71.3269886 },
@@ -1305,8 +1302,8 @@ const NEARBY_TRAILS = [
   { id:'n11', name:'Upper Charles Rail Trail',               state:'MA',    miles:13.9, distMi:25, surface:'Paved/Crushed stone', lat:42.195, lng:-71.456, url:'https://www.traillink.com/trail/upper-charles-rail-trail/',                        desc:'Milford to the Sherborn line through Holliston; paved in Milford, with crushed stone sections in Holliston and a short on-road link in Milford',
     osmNames:['Upper Charles Trail', 'Upper Charles Trail Phase Connector', 'Upper Charles Trail Phase 3'],
     parking:[
-      { name:'Central St lot, Holliston', lat:42.1982181, lng:-71.4058737 },
-      { name:'Cedar St (Rt 85) lot, Milford', lat:42.1584670, lng:-71.5069972 },
+      { name:'Front St lot, Holliston', lat:42.19982, lng:-71.42493 },
+      { name:'Upper Charles Trail lot, Milford', lat:42.15118, lng:-71.49350 },
     ] },
   { id:'n98',  name:'Mass Central RT — Weston-Wayland Segment', state:'MA',  miles:4.9,  distMi:10, surface:'Paved',         lat:42.366, lng:-71.375, url:'https://www.masscentralrailtrail.org/wayland',                                   desc:'Flat paved segment past the historic Wayland Freight House, Weston Depot, and a preserved railway turntable',
     osmNames:['Mass Central Rail Trail'],
@@ -1340,7 +1337,7 @@ const NEARBY_TRAILS = [
   { id:'n103', name:'Mass Central RT — New Braintree & Hardwick', state:'MA', miles:8, distMi:55, surface:'Stone dust/Gravel', lat:42.318, lng:-72.150, url:'https://eqlt.org/our-properties/mass-central-rail-trail-new-braintree-and-hardwick/', desc:'East Quabbin Land Trust-maintained stone-dust trail from Ware north through Hardwick and New Braintree, crossing the Ware River twice via lattice and pony truss bridges; a new 1.9mi section from McEvoy Rd (New Braintree) to Station Rd (Barre Plains) opened 2026-09-16. A ~1.4mi stretch mid-route and two short links (one at each end) are still on-road (shown light blue)',
     osmNames:['Mass Central Rail Trail'],
     parking:[
-      { name:'Former New Braintree Depot, Hardwick Rd & West Rd', lat:42.3166391, lng:-72.1265444 },
+      { name:'Former New Braintree Depot, 1741 Hardwick Rd, New Braintree', lat:42.34130, lng:-72.15310 },
     ] },
   { id:'n104', name:'Mass Central RT — Ware River Valley',      state:'MA',  miles:4,    distMi:58, surface:'Stone dust/Paved', lat:42.263, lng:-72.240, url:'https://bikeitorhikeit.org/mass_central_rail_trail_ware_river_valley_branch.htm',   desc:'Small-town trail through Ware along the Ware River, with a paved connector into Grenville Park; the stretch southwest of Ware and some in-town links are on-road (shown light blue)',
     osmNames:['Mass Central Rail Trail', 'Massassachusetts Central Rail Trail'],
@@ -1350,8 +1347,8 @@ const NEARBY_TRAILS = [
   { id:'n105', name:'Mass Central RT — Belchertown Greenway',   state:'MA',  miles:4.3,  distMi:80, surface:'Unimproved',    lat:42.275, lng:-72.400, url:'https://www.masscentralrailtrail.org/belchertown',                                desc:'Rustic unpaved corridor near the historic Jabish Brook trestle bridge, popular with equestrians, hikers & mountain bikers',
     osmNames:['Mass Central Rail Trail', 'Massachusetts Central Rail Trail'],
     parking:[
-      { name:'Warren Wright Rd trailhead, Belchertown', lat:42.3330006, lng:-72.4658370 },
-      { name:'Depot St lot, Belchertown', lat:42.2135822, lng:-72.3469239 },
+      { name:'95 George Hannum St, Belchertown', lat:42.28665, lng:-72.41965 },
+      { name:'Small dirt lot, Rt 181, Belchertown', lat:42.23120, lng:-72.36258 },
     ] },
   { id:'n13', name:'Blackstone River Greenway',              state:'MA',    miles:6.7,  distMi:28, surface:'Paved/mixed',   lat:42.209, lng:-71.781, url:'https://www.traillink.com/trail/blackstone-river-greenway/',                      desc:'Two separate sections of a planned Worcester–Providence route: 3 paved miles from Worcester to Millbury, and 3.7 unpaved miles along the canal towpath in Uxbridge and Northbridge',
     parking:[
@@ -1368,14 +1365,14 @@ const NEARBY_TRAILS = [
   // ── 30–45 mi ────────────────────────────────────────────────────────────────
   { id:'n15', name:'Southern New England Trunkline Trail',   state:'MA',    miles:22,   distMi:32, surface:'Crushed stone', lat:42.060, lng:-71.652, url:'https://en.wikipedia.org/wiki/Southern_New_England_Trunkline_Trail',              desc:'Wrentham to Douglas through Franklin & Bellingham',
     parking:[
-      { name:'Grove St lot, Franklin',   lat:42.0741516, lng:-71.4235310 },
+      { name:'Grove St at the trail, Franklin', lat:42.06235, lng:-71.42738 },
       { name:'Center St lot, Bellingham', lat:42.0490289, lng:-71.4742676 },
-      { name:'South St (Rt 96) lot, Douglas', lat:42.0114891, lng:-71.7140931 },
+      { name:'Lot on the trail, East Douglas', lat:42.04714, lng:-71.73920 },
     ] },
   { id:'n16', name:'World War II Veterans Memorial Trail',   state:'MA',    miles:6,    distMi:33, surface:'Paved',         lat:42.012, lng:-71.194, url:'https://www.traillink.com/trail/world-war-ii-veterans-memorial-trail/',            desc:'Mansfield to Norton along a former railroad right-of-way',
     parking:[
       { name:'Fruit St lot, Mansfield', lat:42.0058622, lng:-71.2004173 },
-      { name:'Crane St lot, Norton', lat:41.9451829, lng:-71.1618304 },
+      { name:'Crane Station lot, Norton', lat:41.95211, lng:-71.14701 },
     ] },
   { id:'n96', name:'Whitney Spur Rail Trail',                state:'MA',    miles:2,    distMi:31, surface:'Paved/Crushed stone', lat:42.242, lng:-70.836, url:'https://www.traillink.com/trail/whitney-spur-rail-trail/',                    desc:'Former Old Colony Railroad spur from Cohasset MBTA Station through the woods of the Great Swamp into Wompatuck State Park. Paved near the station, then stone dust, then paved again into the park',
     parking:[
@@ -1442,12 +1439,12 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n67', name:'Quinebaug Valley Rail Trail',            state:'MA',    miles:5.7,  distMi:42, surface:'Gravel',         lat:42.050, lng:-71.880, url:'https://www.traillink.com/trail/quinebaug-valley-rail-trail/',                   desc:'Rural Worcester County trail on the former Southbridge & Blackstone line through wooded terrain alongside the Quinebaug River',
     parking:[
-      { name:'Rt 131 trailhead, Southbridge', lat:42.0750465, lng:-72.0337376 },
+      { name:'Town lot on the trail, Dudley', lat:42.04998, lng:-71.98220 },
     ] },
   { id:'n21', name:'Monadnock Rail Trail',                   state:'NH',    miles:7.5,  distMi:43, surface:'Gravel',        lat:42.817, lng:-72.042, url:'https://www.traillink.com/trail/monadnock-recreational-rail-trail/',              desc:'Jaffrey to Rindge NH in the shadow of Mt. Monadnock',
     parking:[
       { name:'Legion Field lot, Webster St, Jaffrey', lat:42.8152610, lng:-72.0161153 },
-      { name:'Contoocook Lake boat launch, Rindge', lat:42.7885865, lng:-72.0113190 },
+      { name:'Blake St public lot, Jaffrey', lat:42.81347, lng:-72.02296 },
     ] },
   { id:'n22', name:'Peterborough Rail Trail',                state:'NH',    miles:5.9,  distMi:43, surface:'Paved/Gravel',      lat:42.867, lng:-71.950, url:'https://www.traillink.com/trail/common-pathway/',   desc:'Common Pathway and Old Railroad Trail, end to end from Noone Falls through Peterborough to Hancock, much of it near the Contoocook River. Includes 2 miles on town streets. The last 1.4 miles to Forest Road are rougher dirt with roots and some mud',
     osmNames:['Old Railroad Trail', 'Peterborough and Hillsborough Railroad'],
@@ -1482,7 +1479,7 @@ const NEARBY_TRAILS = [
   { id:'n27', name:'Washington Secondary Rail Trail',         state:'RI',   miles:19,   distMi:50, surface:'Gravel',        lat:41.755, lng:-71.553, url:'https://www.traillink.com/trail/washington-secondary-bike-path/',               desc:'Cranston to Coventry through rural western Rhode Island',
     parking:[
       { name:'Garfield Ave lot, Cranston', lat:41.7959741, lng:-71.4428707 },
-      { name:'Railroad St lot, Coventry', lat:41.6898298, lng:-71.7491245 },
+      { name:'Trail lot, Railroad St, Coventry', lat:41.69081, lng:-71.69939 },
     ] },
   { id:'n28', name:'East Bay Bike Path',                      state:'RI',   miles:14.5, distMi:53, surface:'Paved',         lat:41.698, lng:-71.275, url:'https://www.traillink.com/trail/east-bay-bike-path/',                           desc:'Providence to Bristol with waterfront views of Narragansett Bay',
     parking:[
@@ -1526,12 +1523,12 @@ const NEARBY_TRAILS = [
   { id:'n33', name:'Ashuelot Rail Trail',                     state:'NH',   miles:21,   distMi:60, surface:'Gravel/Paved',  lat:42.930, lng:-72.254, url:'https://www.nhstateparks.org/find-parks-trails/recreational-rail-trails/ashuelot-recreational-rail-trail', desc:'Keene to Winchester NH through the Ashuelot River valley',
     parking:[
       { name:'Emerald St lot, Keene', lat:42.9308066, lng:-72.2801145 },
-      { name:'Northfield Rd lot, Hinsdale', lat:42.7299025, lng:-72.4526741 },
+      { name:'Northfield Rd at the trail, Hinsdale', lat:42.75864, lng:-72.47131 },
     ] },
   { id:'n34', name:'Cheshire Rail Trail North',               state:'NH',   miles:20.7, distMi:60, surface:'Gravel/Paved',  lat:43.012, lng:-72.295, url:'https://www.nhstateparks.org/find-parks-trails/recreational-rail-trails/cheshire-recreational-rail-trail', desc:'Keene to Walpole NH along the Connecticut River valley',
     parking:[
       { name:'Main St lot, Walpole', lat:43.0885430, lng:-72.4283700 },
-      { name:'Marlboro St lot, Keene', lat:42.9239305, lng:-72.2653570 },
+      { name:'Lot on the trail, west Keene', lat:42.93292, lng:-72.33192 },
     ] },
   { id:'n70', name:'Canalside Rail Trail',                   state:'MA',    miles:3.6,  distMi:61, surface:'Paved',          lat:42.600, lng:-72.530, url:'https://www.traillink.com/trail/canalside-rail-trail/',                        desc:'Scenic rail-trail through Turners Falls featuring trestle bridges, canal views, and a historic 1880 bridge over the Connecticut River',
     parking:[
@@ -1564,7 +1561,7 @@ const NEARBY_TRAILS = [
   { id:'n37', name:'Farmington Rail Trail',                   state:'NH',   miles:6,    distMi:66, surface:'Gravel',        lat:43.388, lng:-71.065, url:'https://www.nhstateparks.org/find-parks-trails/recreational-rail-trails/farmington-recreational-rail-trail', desc:'Farmington NH — peaceful rail corridor in central NH',
     parking:[
       { name:'NH-11 lot, Farmington', lat:43.3514775, lng:-71.0263150 },
-      { name:'Chestnut Hill Rd lot, Rochester', lat:43.3435570, lng:-70.9960679 },
+      { name:'Hanson Park, Rochester', lat:43.31382, lng:-70.98096 },
     ] },
   // ── 68–80 mi ────────────────────────────────────────────────────────────────
   { id:'n38', name:'Winnipesaukee River Trail',               state:'NH',   miles:5,    distMi:69, surface:'Paved',         lat:43.443, lng:-71.649, url:'https://www.traillink.com/trail/winnipesaukee-river-trail/',                     desc:'Franklin to Tilton NH along the Winnipesaukee River',
@@ -1587,7 +1584,7 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n72', name:'Sanford-Springvale Rail Trail',           state:'ME',    miles:5.9,  distMi:73, surface:'Gravel',         lat:43.460, lng:-70.780, url:'https://www.traillink.com/trail/sanford-springvale-rail-trail/',                desc:'Gravel rail-trail through wooded southern Maine between Sanford and Springvale, open to bikers, walkers, horses, and snowmobiles',
     parking:[
-      { name:'Hanson Ridge Rd lot, Springvale', lat:43.4552744, lng:-70.8141831 },
+      { name:'Sanford Rail Trail lot, Sanford', lat:43.46295, lng:-70.78459 },
     ] },
   { id:'n40', name:'Shining Sea Bikeway',                     state:'MA',   miles:10.7, distMi:73, surface:'Paved',         lat:41.560, lng:-70.638, url:'https://www.traillink.com/trail/shining-sea-bikeway/',                           desc:'Woods Hole to North Falmouth — Massachusetts\' oldest rail trail',
     parking:[
@@ -1609,7 +1606,7 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n73', name:'Farmington River Trail',                 state:'CT',    miles:16.5, distMi:78, surface:'Paved',          lat:41.850, lng:-72.650, url:'https://www.traillink.com/trail/farmington-river-trail/',                      desc:'Former Central New England Railway corridor following the Farmington River through Simsbury, Canton, and Farmington with a scenic Wild & Scenic River',
     parking:[
-      { name:'1113 Hopmeadow St lot, Simsbury', lat:41.8983193, lng:-72.7869636 },
+      { name:'Lot on the trail, Simsbury', lat:41.87065, lng:-72.80530 },
       { name:'1008 New Britain Ave lot, Farmington', lat:41.7305425, lng:-72.8628637 },
     ] },
   { id:'n44', name:'Columbia Greenway Rail Trail',            state:'MA',   miles:4.7,  distMi:75, surface:'Paved',         lat:42.119, lng:-72.746, url:'https://www.traillink.com/trail/columbia-greenway-rail-trail/',                 desc:'Westfield: 3 miles from the Westfield River, over the downtown streets on bridges, south to the town line, where it continues as the Southwick Rail Trail. Includes the 1.7-mile river levee path that crosses its north end, in two parts split by Elm Street',
@@ -1626,7 +1623,7 @@ const NEARBY_TRAILS = [
   { id:'n46', name:'Old Colony Rail Trail',                   state:'MA',   miles:9.4,  distMi:84, surface:'Paved',         lat:41.828, lng:-70.077, url:'https://www.traillink.com/trail/old-colony-rail-trail/',                        desc:'Harwich to Chatham on Cape Cod',
     parking:[
       { name:'Depot Rd lot, Chatham', lat:41.6855318, lng:-69.9617291 },
-      { name:'Pleasant Lake Ave lot, Harwich', lat:41.7064333, lng:-70.0772470 },
+      { name:'Lot by Brooks Park, Harwich', lat:41.68822, lng:-70.06915 },
     ] },
   { id:'n74', name:'Toonerville Rail-Trail',                 state:'VT',    miles:3.2,  distMi:85, surface:'Paved',          lat:43.290, lng:-72.460, url:'https://www.traillink.com/trail/toonerville-rail-trail/',                      desc:'Paved trail on the former Springfield Electric Railway (1896) shadowing the Black River through Springfield VT to the Connecticut River corridor',
     osmNames:['Toonerville Trail'],
@@ -1674,7 +1671,7 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n76', name:'Mountain Division Trail',                state:'ME',    miles:9.6,  distMi:102, surface:'Paved/Gravel',   lat:43.860, lng:-70.690, url:'https://www.traillink.com/trail/mountain-division-trail/',                     desc:'Two segments of a planned 50+ mile Portland-to-Fryeburg trail on the Maine Central\'s Mountain Division, with mountain views and historic powder mill ruins',
     parking:[
-      { name:'Johnson Field, Chadbourne Rd, Standish', lat:43.7917602, lng:-70.4856247 },
+      { name:'Chadbourne Rd lot, Standish', lat:43.76201, lng:-70.51740 },
       { name:'Gambo Rd lot, Windham', lat:43.7493347, lng:-70.4347271 },
     ] },
   { id:'n51', name:'Harlem Valley Rail Trail',               state:'NY',   miles:26.4, distMi:120, surface:'Paved',               lat:41.946, lng:-73.540, url:'https://www.traillink.com/trail/harlem-valley-rail-trail/',                       desc:'Wassaic to Ancram through the scenic Harlem Valley along the NY–CT border',
@@ -1692,12 +1689,13 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n86', name:'Presidential Rail Trail',                state:'NH',    miles:19.2, distMi:126, surface:'Gravel',         lat:44.290, lng:-71.350, url:'https://www.traillink.com/trail/presidential-rail-trail/',                    desc:'Scenic 19-mile trail skirting the northern edge of the Presidential Range with White Mountain vistas and abundant wildlife between Whitefield and Gorham',
     parking:[
-      { name:'Rt 2 trailhead lot, Gorham', lat:44.3878621, lng:-71.1729953 },
+      { name:'Lancaster Rd lot, Gorham', lat:44.40001, lng:-71.21236 },
       { name:'Appalachia Trailhead, Valley Way, Randolph', lat:44.3715596, lng:-71.2889414 },
     ] },
   { id:'n78', name:'Cross Vermont Trail',                   state:'VT',    miles:22.9, distMi:128, surface:'Gravel',         lat:44.150, lng:-72.350, url:'https://www.traillink.com/trail/cross-vermont-trail-(montpelier--wells-river-trail)/', desc:'Former Montpelier & Wells River Railroad bed through Groton State Forest, passing three state parks with backcountry mountain biking amid lakes and mountains',
     parking:[
-      { name:'5 Green Mountain Dr lot, Montpelier', lat:44.2584655, lng:-72.5901962 },
+      { name:'Ricker Pond State Park, State Forest Rd, Groton', lat:44.24090, lng:-72.23894 },
+      { name:'South Ryegate Park and Ride, US 302', lat:44.18660, lng:-72.13715 },
     ] },
   { id:'n79', name:'Maybrook Trailway',                     state:'NY',    miles:28.6, distMi:135, surface:'Paved',          lat:41.600, lng:-73.700, url:'https://www.traillink.com/trail/maybrook-trailway/',                             desc:'Paved trail on the former Metro-North Beacon Line through Dutchess and Putnam counties with scenic iron truss bridges, lakeside views, and AT crossings',
     parking:[
@@ -1773,7 +1771,7 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n60', name:'Missisquoi Valley Rail Trail',           state:'VT',   miles:26.3, distMi:185, surface:'Crushed stone',        lat:44.812, lng:-73.084, url:'https://www.traillink.com/trail/missisquoi-valley-rail-trail/',                   desc:'St. Albans to Richford near the Canadian border through Vermont dairy farms and cornfields',
     parking:[
-      { name:'St Albans Park & Ride, 48 Fairfax Rd, St Albans', lat:44.7906686, lng:-73.0750361 },
+      { name:'Missisquoi Valley Rail Trail trailhead, St Albans', lat:44.82743, lng:-73.07840 },
     ] },
   { id:'n88', name:'Kennebec Valley Trail',                 state:'ME',    miles:37.4, distMi:181, surface:'Dirt/Gravel',  lat:44.857, lng:-69.902, url:'https://www.traillink.com/trail/kennebec-valley-trail/',                       desc:'Bingham to the edge of Oakland along the Kennebec River through Solon, Madison and Norridgewock. Shared with ATVs, with potholes and soft sandy stretches; landowners have disputed access near Bingham, so check before riding that end',
     osmNames:['Kennebec Valley Rail Trail', 'Madison Branch Rail Trail'],
@@ -1784,7 +1782,7 @@ const NEARBY_TRAILS = [
     ] },
   { id:'n89', name:'Sussex Branch Trail',                   state:'NJ',    miles:21.2, distMi:205, surface:'Gravel',         lat:41.010, lng:-74.740, url:'https://www.traillink.com/trail/sussex-branch-trail/',                         desc:'21-mile unpaved rail-trail in northern NJ\'s Sussex County on a former Delaware, Lackawanna & Western corridor through farmland, woodlands, and Kittatinny Valley SP',
     parking:[
-      { name:'Waterloo Rd lot, Allamuchy Mountain SP', lat:40.8866947, lng:-74.8028061 },
+      { name:'Sussex Branch lot, Waterloo Rd, Byram Township', lat:40.92149, lng:-74.73878 },
     ] },
   { id:'n90', name:'Paulinskill Valley Trail',              state:'NJ',    miles:27.0, distMi:210, surface:'Gravel',         lat:40.950, lng:-74.850, url:'https://www.traillink.com/trail/paulinskill-valley-trail/',                    desc:'27-mile NJ rail-trail featuring the dramatic 115-foot Paulinskill Viaduct and over 100 documented bird species through rural farmland and wildlife habitat',
     parking:[
@@ -1793,7 +1791,7 @@ const NEARBY_TRAILS = [
   { id:'n91', name:'Columbia Trail',                        state:'NJ',    miles:15.0, distMi:215, surface:'Paved/Crushed stone', lat:40.870, lng:-74.870, url:'https://www.traillink.com/trail/columbia-trail/',                    desc:'15-mile trail on the former Central RR of NJ High Bridge Branch, following the South Branch Raritan River through the scenic Ken Lockwood Gorge',
     parking:[
       { name:'Main St lot, High Bridge', lat:40.6705673, lng:-74.8955715 },
-      { name:'Schooleys Mountain Rd lot, Long Valley', lat:40.7816814, lng:-74.7592328 },
+      { name:'Columbia Trail lot, Long Valley', lat:40.78676, lng:-74.78109 },
     ] },
   { id:'n92', name:'Four Seasons Adventure Trail',          state:'ME',    miles:29.9, distMi:220, surface:'Crushed stone',  lat:45.160, lng:-69.160, url:'https://www.traillink.com/trail/four-seasons-adventure-trail/',               desc:'Nearly 30-mile rail-trail on the former Dexter & Newport Railroad through central Maine, skirting scenic lakes between Newport, Corinna, Dexter, and Dover-Foxcroft',
     osmNames:['Newport/Dover-Foxcroft Rail Trail', 'Dover-Foxcroft Recreational Rail Trail'],
