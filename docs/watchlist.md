@@ -14,10 +14,6 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | Found | Trail | What | Suggestion |
 |---|---|---|---|
 | 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
-| 2026-12-25 | `n52` Delaware & Hudson | 1.4 mi more mapped near West Pawlet (ways 408755856, 1523626011); guides still describe a 4 mi gap in New York | Review |
-| 2026-12-25 | `n48` Farmington Canal | 0.5 mi in New Haven and 0.4 mi in Plainville mapped, joining our line | Review |
-| 2026-12-25 | `n14` Mason–Greenville | 1.1 mi mapped south across the Massachusetts line, unpaved | Review |
-| 2026-12-25 | `n45` Cape Cod Rail Trail | 0.7 mi paved past our Wellfleet end (way 1049434757) | Review |
 | 2026-12-25 | `n25` `n72` `n31` `n65` `n11` `n04` | Pieces of 0.2 to 0.5 mi mapped but not on our lines | Review together |
 | 2026-12-24 | New trails | Captain John Bissell (~5 mi, CT), Moosup Valley/Trestle (CT/RI), Albuquerque Ave (NH), Martha's Vineyard roadside paths, Ware River Rail Trail north of Barre (~8.8 mi, surface not checked) | Pick any to review |
 
@@ -27,7 +23,7 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 |---|---|---|
 | 2027-01-15 | `n105` Belchertown | Jabish Brook trestle rebuild was due December 2026: open again? |
 | 2027-01-15 | `n88` Kennebec Valley | Last 2.3 mi into Oakland: phase 1 done Oct 2025, phase 2 was due summer 2026 (page watched). Bingham landowner dispute settled? |
-| 2027-04-01 | `n48` Farmington Canal | Plainville Phase 1 (Town Line Rd to Norton Park) due by winter 2027; Phase 2 began 2026-12-07; whole gap ~2030 |
+| 2027-04-01 | `n48` Farmington Canal | Plainville Phase 1 (Town Line Rd to Norton Park) due between late 2026 and fall 2027 (sources differ); Phase 2 began 2026-12-07; whole gap ~2030 |
 | 2027-04-01 | `n107` Neponset | Edgewater Greenway, Mattapan, 0.5 mi: state says under construction, OSM shows it as path since Sept 2026 (ways 1112585626, 1560233404). Second path near Mattapan station (1413408873, 1413408876) |
 | 2027-04-01 | `n123` Ossipee Link | Path in OSM yet? The line is the adjacent rail. More phases toward Conway |
 | 2027-04-01 | `n94` Marblehead | Resurfacing planned (~$10M, not funded): surface change? |
@@ -60,6 +56,8 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-12-15 | `n102` / `n103` Barre and Hardwick | Ware River bridge in design; remaining Barre gap; restore the direct line once built |
 | 2027-12-15 | `n122` Sandwich | Links to the canal path and Cape Cod Rail Trail, design only |
 | 2027-12-15 | `n13` / `n15` / `n18` Blackstone | Gaps as built; bridge joining the stub at 42.0166,-71.5291 |
+| 2027-12-15 | `n14` Mason–Greenville | Townsend link: Squannacook Greenways raised extending to the state line in July 2026 (sqrrt.org minutes), nothing decided |
+| 2027-12-15 | `n45` Cape Cod Rail Trail | Second mile in Wellfleet, campground to Route 6: on hold until Route 6 work is done |
 | 2027-12-15 | `n17` `n26` `n34` rough sections | Fremont Branch south, Thompson and Walpole were cut for surface: resurfaced? |
 | 2027-12-15 | `n44` Columbia Greenway | 4.8 mi north to Southampton, feasibility only |
 | 2027-12-15 | `n105` middle gap | Section 1C, 1.2 mi, design; construction funded 2031 |
