@@ -78,6 +78,18 @@ class Watchlist(unittest.TestCase):
         self.assertEqual(t.due_rows(rows, '2000-01-01'), ([], []))
 
 
+class Surface(unittest.TestCase):
+    """n27 was labelled Gravel for months although it is paved end to end."""
+    LINE = [[42.0, -71.0], [42.02, -71.0]]
+
+    def doubts(self, label, mapped):
+        return [d[0] for d in t.surface_doubts([{'id': 'n1', 'surface': label}], {'n1': {'segments': [self.LINE]}}, {7: ({'surface': mapped}, self.LINE)})]
+
+    def test_paved_trail_called_gravel(self): self.assertEqual(self.doubts('Gravel', 'asphalt'), ['n1'])
+    def test_stone_dust_trail_called_paved(self): self.assertEqual(self.doubts('Paved', 'fine_gravel'), ['n1'])
+    def test_right_labels_pass(self): self.assertEqual(self.doubts('Paved', 'asphalt') + self.doubts('Stone dust', 'fine_gravel') + self.doubts('Paved/Gravel', 'gravel'), [])
+
+
 class News(unittest.TestCase):
     """Status pages change quietly: the Middleton FAQ, not a post, said n63's north end was unbuilt."""
     def test_page_text_skips_scripts(self): self.assertEqual(news.text('<script>x=1</script><p>Phase&nbsp;4: <b>TBD</b></p><p>Open</p>'), ['Phase 4: TBD', 'Open'])

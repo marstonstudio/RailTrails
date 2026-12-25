@@ -31,6 +31,7 @@
 | Old line version showed as a dot | `n06` | `check`: old version |
 | Download cut off the edge of a park | `n127` first came out 1.3 mi short | Compare the total with a guide's length |
 | Saved news reported an opening that never reached the map | `n61` Natick, `n107` to Morrissey Blvd | Every opening gets an outcome; `trails.py missing` |
+| Surface label was wrong | `n27` said Gravel, paved end to end | `trails.py surface` |
 | A narrow news search missed an opening | `n15`, Dec 2024 | Step 2 searches everything |
 
 Moved word for word from CLAUDE.md on 2026-12-25, so "above" and "below" may point to another file in `docs/`. If this file and CLAUDE.md disagree, CLAUDE.md wins.

@@ -34,6 +34,7 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 | `python3 -I tools/trails.py review ID [proposed.json]` | Builds a before/after map page (start the `trail-review` server) |
 | `python3 -I tools/trails.py untracked DIR --fetch` | Finds mapped paths no trail covers; run twice a year. A fresh download takes several minutes |
 | `python3 -I tools/trails.py missing DIR` | Same download: finds pieces our own trails lack |
+| `python3 -I tools/trails.py surface DIR` | Same download: finds surface labels OSM disagrees with |
 | `python3 -I tools/trails.py due` | Lists decisions waiting and watchlist rows due |
 | `python3 -I tools/news.py check` | Shows what is new on the trail news sites; `done` once it is written down |
 | `sh tools/deploy.sh [--dry-run] "ids"` | Backs up the NAS, deploys the pushed commit, sends lines, verifies |

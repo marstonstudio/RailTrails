@@ -441,6 +441,44 @@ def cmd_missing(a):
     return 0
 
 
+HARD = {'asphalt', 'paved', 'concrete', 'concrete:plates', 'chipseal', 'paving_stones', 'wood', 'metal'}
+
+
+def surface_doubts(entries, geometry, ways):
+    """Trails whose surface label disagrees with the mapped surface: (id, label, paved share, unpaved share, unknown share)."""
+    cell = collections.defaultdict(list)
+    for t, s in ways.values():
+        if t.get('surface'):
+            for p in fill(s):
+                cell[int(p[0] * 1000), int(p[1] * 1000)].append((p, t['surface'] in HARD))
+    out = []
+    for e in entries:
+        got = collections.Counter()
+        for p in (p for s in geometry.get(e['id'], {}).get('segments', []) for p in fill(s, .03)):
+            a, b = int(p[0] * 1000), int(p[1] * 1000)
+            near = [(dist(p, q), hard) for i in (-1, 0, 1) for j in (-1, 0, 1) for q, hard in cell.get((a + i, b + j), ())]
+            best = min(near, default=(9, None))
+            got[best[1] if best[0] < .012 else None] += 1
+        n, label = sum(got.values()), e.get('surface', '')
+        if n and (('paved' not in label.lower() and got[True] / n > .25) or (label == 'Paved' and got[False] / n > .2)):
+            out.append((e['id'], label, got[True] / n, got[False] / n, got[None] / n))
+    return out
+
+
+def cmd_surface(a):
+    ways = scan_ways(a.dir)
+    if not ways:
+        print('no downloaded areas in', a.dir, '(run untracked DIR --fetch first)')
+        return 1
+    entries = load_entries()[0]
+    names = {e['id']: e['name'] for e in entries}
+    rows = surface_doubts(entries, load_geometry(), ways)
+    for i, label, hard, soft, unknown in rows:
+        print(f'{i} {names[i]}: says {label}; mapped {hard:.0%} paved, {soft:.0%} unpaved, {unknown:.0%} not recorded')
+    print(f'{len(rows)} doubtful labels. OSM can be out of date: check a guide or the trail group before changing one')
+    return 0
+
+
 def watch_rows(text):
     """(date, trail, what) for each row of the Open questions table, and the rows waiting for a decision."""
     def table(title):
@@ -487,6 +525,7 @@ def main(argv=None):
     s = cmd('untracked', cmd_untracked); s.add_argument('dir'); s.add_argument('--fetch', action='store_true')
     s.add_argument('--min', type=float, default=2.5); s.add_argument('--radius', type=float, default=100)
     s = cmd('missing', cmd_missing); s.add_argument('dir')
+    s = cmd('surface', cmd_surface); s.add_argument('dir')
     s = cmd('due', cmd_due); s.add_argument('today', nargs='?')
     a = p.parse_args(argv)
     return a.fn(a)
