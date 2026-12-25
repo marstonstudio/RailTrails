@@ -123,12 +123,6 @@ def check(entries, geometry, version, only=()):
             add(i, 'duplicate-id', f'used by {n} entries')
     for i in set(geometry) - set(ids):
         add(i, 'orphan-line', 'has a line but no entry in the app')
-    far = False
-    for e in entries:
-        if e['distMi'] > 100:
-            far = True
-        elif far:
-            add(e['id'], 'order', 'a trail within 100 mi is listed after the extended range')
     lines = {}
     for e in entries:
         i, g = e['id'], geometry.get(e['id'])

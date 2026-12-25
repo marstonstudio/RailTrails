@@ -48,7 +48,7 @@ All but `deploy.sh` leave trail data, the app and the NAS alone. Accepted findin
 - `n101` Rutland–Holden is on hold: don't change it without asking.
 - Never invent parking. Use real lots, and say when one is unconfirmed.
 - New id = highest existing number + 1, never a retired one (`n19`). Confirm it has no line on either side.
-- `miles` is off-road trail only. `lat`/`lng` is the middle of the line. `distMi` is straight-line miles from 42.4604,-71.3489. Entries over 100 mi come after all the others.
+- `miles` is off-road trail only. `lat`/`lng` is the middle of the line. `distMi` is straight-line miles from 42.4604,-71.3489.
 - If a trail's matching rules change, `TRAIL_GEOM_LOGIC_VERSION` and every stored line's `version` must change together, or lines show as dots.
 - Never replace an existing line from a ride import.
 

@@ -2449,6 +2449,7 @@ function renderNearby() {
 
   const el = document.getElementById('list-nearby');
   let filtered = nearbyFilter === 'All' ? NEARBY_TRAILS : NEARBY_TRAILS.filter(n => n.surface === nearbyFilter);
+  filtered = [...filtered].sort((a, b) => a.distMi - b.distMi);
   if (nearbyHideRidden) filtered = filtered.filter(n => !riddenForNearby(n.id));
   if (nearbyOnMapOnly) {
     const bounds = map.getBounds();
@@ -2470,9 +2471,8 @@ function renderNearby() {
   }
 
   let html = '';
-  // The "Extended Range" divider assumes ascending-by-distance-from-Concord
-  // array order, which no longer holds once the On Map filter re-sorts by
-  // proximity to the rider's actual location — skip it in that case.
+  // The "Extended Range" divider needs the distance-from-Concord order, which
+  // the On Map filter replaces with distance from the rider: skip it then.
   let shownExtHeader = nearbyOnMapOnly;
   for (const n of filtered) {
     if (!shownExtHeader && n.distMi > 100) {

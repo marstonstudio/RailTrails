@@ -48,10 +48,6 @@ class Check(unittest.TestCase):
     def test_neighbours_may_cross(self):
         across = [[42.525, -71.33 + k * .001] for k in range(61)]
         self.assertEqual(kinds([entry(), entry('n2', miles=3.1, parking=[dict(name='L', lat=42.525, lng=-71.33)])], {'n1': geo(), 'n2': geo([across])}), [])
-    def test_far_trails_come_last(self):
-        far = [[44.5 + k * .001, -71.30] for k in range(51)]
-        e = entry('n2', distMi=142, lat=44.525, parking=[dict(name='L', lat=44.5, lng=-71.3)])
-        self.assertEqual(kinds([e, entry()], {'n1': geo(), 'n2': geo([far])}), [('n1', 'order')])
 
 
 class App(unittest.TestCase):
