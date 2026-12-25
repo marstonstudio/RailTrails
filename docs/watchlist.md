@@ -14,7 +14,6 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | Found | Trail | What | Suggestion |
 |---|---|---|---|
 | 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
-| 2026-12-25 | `n25` `n72` `n31` `n65` `n11` `n04` | Pieces of 0.2 to 0.5 mi mapped but not on our lines | Review together |
 | 2026-12-24 | New trails | Captain John Bissell (~5 mi, CT), Moosup Valley/Trestle (CT/RI), Albuquerque Ave (NH), Martha's Vineyard roadside paths, Ware River Rail Trail north of Barre (~8.8 mi, surface not checked) | Pick any to review |
 
 ## Open questions
@@ -28,6 +27,7 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-04-01 | `n123` Ossipee Link | Path in OSM yet? The line is the adjacent rail. More phases toward Conway |
 | 2027-04-01 | `n94` Marblehead | Resurfacing planned (~$10M, not funded): surface change? |
 | 2027-06-15 | `n04` / `n119` Lynn | Any more of the Northern Strand link to Nahant Beach built |
+| 2027-06-15 | `n25` Grand Trunk, Brimfield | 0.4 mi mapped west of the Route 20 lot (ways 1183402477, 965307602) but the guide calls it a future plan: open? Christian Petersen Bridge over the Quinebaug (2023 grant): built? |
 | 2027-06-15 | `n06` Wakefield–Lynnfield | Phase 1 construction in 2027; add once built |
 | 2027-06-15 | `n14` Mason–Greenville | Gravel lot near Morse Rd by the state line: find its location |
 | 2027-06-15 | `n26` Air Line | East Hampton boardwalk, construction expected spring 2027. Pomfret–Putnam stone dust, planned 2026, done? |
@@ -56,6 +56,7 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-12-15 | `n102` / `n103` Barre and Hardwick | Ware River bridge in design; remaining Barre gap; restore the direct line once built |
 | 2027-12-15 | `n122` Sandwich | Links to the canal path and Cape Cod Rail Trail, design only |
 | 2027-12-15 | `n13` / `n15` / `n18` Blackstone | Gaps as built; bridge joining the stub at 42.0166,-71.5291 |
+| 2027-12-15 | `n04` Northern Strand | Mystic River bike bridge, Everett to Draw Seven Park in Somerville: contract approved Sept 2026, expected about 2029 |
 | 2027-12-15 | `n14` Mason–Greenville | Townsend link: Squannacook Greenways raised extending to the state line in July 2026 (sqrrt.org minutes), nothing decided |
 | 2027-12-15 | `n45` Cape Cod Rail Trail | Second mile in Wellfleet, campground to Route 6: on hold until Route 6 work is done |
 | 2027-12-15 | `n17` `n26` `n34` rough sections | Fremont Branch south, Thompson and Walpole were cut for surface: resurfaced? |
