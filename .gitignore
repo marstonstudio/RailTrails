@@ -8,3 +8,4 @@ node_modules/
 /trail-geometry-seed/
 /sources/
 .env
+__pycache__/

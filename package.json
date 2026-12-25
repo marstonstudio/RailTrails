@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "RIDES_FILE=./data/rides.json node --watch server.js",
+    "check": "python3 -I tools/test_trails.py && python3 -I tools/trails.py check",
     "fetch-polylines": "node scripts/fetch-trail-polylines.js"
   },
   "dependencies": {

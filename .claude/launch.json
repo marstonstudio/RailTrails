@@ -4,8 +4,34 @@
     {
       "name": "rail-trail-tracker",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "local-check",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . ./.env; set +a; PORT=3300 RIDES_FILE=./data/rides.json exec node server.js"
+      ],
+      "port": 3300
+    },
+    {
+      "name": "trail-review",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3401",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        ".scratch/review"
+      ],
+      "port": 3401
     }
   ]
 }

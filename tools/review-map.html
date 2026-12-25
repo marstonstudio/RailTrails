@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Trail review</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>html,body,#m{height:100%;margin:0}.leaflet-control-layers label{font:13px/1.7 system-ui}h1{position:absolute;top:10px;left:56px;z-index:999;margin:0;padding:6px 10px;background:#fff;border-radius:4px;font:600 15px system-ui;box-shadow:0 1px 4px #0005}</style>
+<h1></h1><div id="m"></div>
+<script>
+// Built by tools/trails.py review. Red = line now, blue = proposed, light blue = on road, purple = other trails.
+const d = __DATA__;
+document.querySelector('h1').textContent = document.title = d.title;
+const m = L.map('m');
+m.fitBounds(d.box, { padding: [20, 20] });
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=' + d.key, { subdomains: 'abcd', attribution: '© OpenStreetMap © CARTO' }).addTo(m);
+const layers = {};
+function add(name, colour, segs, weight) {
+  if (!segs || !segs.length) return;
+  layers['<b style="color:' + colour + '">━</b> ' + name] = L.polyline(segs, { color: colour, weight }).bindPopup(name).addTo(m);
+}
+const near = L.layerGroup(d.near.map(([n, s]) => L.polyline(s, { color: '#7a4fb5', weight: 5 }).bindTooltip(n)));
+if (d.near.length) layers['<b style="color:#7a4fb5">━</b> Other trails'] = near.addTo(m);
+if (d.new) {
+  add('Now', '#d22', d.now, 10); add('Now, on road', '#f2a0a0', d.nowRoad, 8);
+  add('Proposed', '#2563b0', d.new, 4); add('Proposed, on road', '#8fb8e8', d.newRoad, 4);
+} else {
+  add('Trail', '#2563b0', d.now, 5); add('On road', '#8fb8e8', d.nowRoad, 5);
+}
+if (d.parking.length) layers['<b>●</b> Parking'] = L.layerGroup(d.parking.map(([n, a, b]) => L.circleMarker([a, b], { radius: 7, color: '#fff', weight: 2, fillColor: '#111', fillOpacity: 1 }).bindTooltip(n))).addTo(m);
+L.control.layers(null, layers, { collapsed: false }).addTo(m);
+</script></html>
