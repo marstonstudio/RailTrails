@@ -14,6 +14,7 @@ The Saturday news check reports rows whose date has passed. After checking, set 
 | 2027-01-15 | `n48` Farmington Canal | New Haven lower State Street link was due late 2026 |
 | 2027-04-01 | `n48` Farmington Canal | Plainville Phase 1 due by winter 2027 |
 | 2027-04-01 | `n62` Danvers | Maple St crossing, under way since late 2024 |
+| 2027-06-15 | `n63` Middleton | Phase 4, Essex St north to North Andover: no date given, check middletonrailtrail.org/faq |
 | 2027-06-15 | `n26` Air Line | East Hampton boardwalk, construction expected spring 2027 |
 | 2027-06-15 | `n45` Cape Cod Rail Trail | Yarmouth/Barnstable extension opening in 2027 |
 | 2027-06-15 | `n120` Independence Greenway | Extension to Endicott St opening in 2027 |
@@ -83,4 +84,12 @@ Things that are mapped or reported but not yet confirmed. Check these against Ov
 | `n131` Bare Cove Park Paths (Hingham) | Added 2026-12-24 (OSM, 5.8 mi, asphalt paths connected inside the park only; e-bikes prohibited). Left out: 2.4 mi across the river in Weymouth (Great Esker Park side). Both lots are unnamed in OSM. | 2026-12-24 |
 | Untracked-path scan (2026-12-24) | Not added, the user's to pick: Moosup Valley/Trestle Trail (CT/RI; RI half dirt, may be partly closed), Albuquerque Ave path (Litchfield NH, roadside), Martha's Vineyard roadside paths. The scan only covered clusters of about 3 mi or more. | 2026-12-24 |
 | `n101` Mass Central RT — Rutland-Holden line | Review **deferred** by the user (2026-12-07); don't change without asking. Its `distMi` 40 should be about 29. Cached 19.7 mi vs declared 4; its first 8.7 mi segment overlaps `n102` for about 62%, and ~25% of the line wasn't on the OSM ways queried. | 2026-12-07 |
+| `n63` Middleton Rail Trail | Reviewed 2026-12-25: 3 mi. Cut 1.6 mi north of Essex St, mapped in OSM as path but a future phase per middletonrailtrail.org/faq. The Ipswich River crossing uses the Maple St sidewalk (`roadSegments`); MassDOT's Route 62 bridge replacement (project 608522, hearing Jan 2026) includes a trail bridge. | 2026-12-25 |
+| `n107` Neponset River Greenway | Reviewed 2026-12-25: added 1.2 mi to Morrissey Blvd (Tenean Beach link opened July 2025). A second path near Mattapan was under construction in OSM (ways 1413408873, 1413408876). | 2026-12-25 |
+| `n61` Cochituate Rail Trail | Reviewed 2026-12-25: added 0.24 mi to Natick Center station (opened 2026-02-06); 3.8 mi includes a 0.3 mi spur. | 2026-12-25 |
+| `n113` Correllus State Forest | Reviewed 2026-12-25: added the two missing sides of the inner loop, 13.3 mi (state: 10 mi loop + 3 mi loop). | 2026-12-25 |
+| `n119` Lynn Shore & Nahant Beach | Reviewed 2026-12-25: redrawn on the seaside path now in OSM, 3.1 mi, instead of the street. | 2026-12-25 |
+| `n36` Fort Hill Rail Trail (NH) | Reviewed 2026-12-25: 7 mi (line and TrailLink; the state says about 9). Last 0.4 mi to the closed river bridge is `railway=disused` in OSM. | 2026-12-25 |
+| `n14` Mason–Greenville (NH) | 2026-12-25: removed the Pratt Pond Rd pin, 0.47 mi off the trail with no mapped lot. TrailLink describes a gravel lot near Morse Rd by the state line; location not confirmed. | 2026-12-25 |
 
+Reviewed 2026-12-25, nothing to watch: `n03`, `n50`, `n54` (listed lengths corrected), `n57`, `n32` (stray points removed). Every `distMi` but `n101`'s was recalculated. Pre-edit files: `.scratch/open28-20261225/`.

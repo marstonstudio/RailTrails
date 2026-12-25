@@ -24,7 +24,7 @@
 | Streets drawn as trail | `n22`, `n46` | Step 6; a program can't tell |
 | Line crossed a river with no bridge | `n103` | Step 3; `check` only finds odd or very long straight lines |
 | Unnamed pieces missed by a name search | `n39`, `n26`, `n114` | Step 5 |
-| Mapped as a trail but not built | `n100` west of Hudson | Step 3 |
+| Mapped as a trail but not built | `n100` west of Hudson; `n63` north of Essex St, 1.6 mi | Step 3: read the group's own status or FAQ page, not just TrailLink |
 | Parking geocoded to the wrong end of a road | 24 pins, 2026-12-24 | `check`: parking |
 | Reused id overwrote another trail's line | `n120` | `check`: duplicate id; next id = highest + 1 |
 | Mac and NAS drifted apart | 18 trails, 2026-11-20 | `nas`, and `deploy.sh` stops |
