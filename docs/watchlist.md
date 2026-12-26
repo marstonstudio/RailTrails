@@ -13,7 +13,6 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 
 | Found | Trail | What | Suggestion |
 |---|---|---|---|
-| 2026-12-25 | West Boylston–Sterling, Mass Central | 1.6 mi mapped as gravel trail north of the Thomas St area (ways 310002815, 910873338), on no trail of ours; open status not checked. Next to `n101`, on hold | Review |
 
 ## Open questions
 
