@@ -3,8 +3,8 @@
 ## Checklist for reviewing or adding a trail
 
 1. **Compare first.** `python3 -I tools/trails.py nas` must show no unexpected differences. Otherwise agree with the user which side is right.
-2. **Search every saved source** for the trail's name and its towns: `.venv/bin/python -I tools/trails.py sources "Name|Town"`.
-3. **Built or planned?** Find the group, town or state page. Funded, designed or proposed path goes on the watchlist, not the map.
+2. **Search every saved source** for the trail's name and its towns: give the `trail-source-search` helper the names and towns, or run `.venv/bin/python -I tools/trails.py sources "Name|Town"`.
+3. **Built or planned?** Find the group, town or state page (`trail-page-reader` can read it; TrailLink refuses it, so use the browser). Funded, designed or proposed path goes on the watchlist, not the map.
 4. **Surface.** Paved or gravel that suits a hybrid bike. Not ballast, loose sand, ATV or mountain-bike trail.
 5. **Get every piece.** Look by area, not only by name (`tools/trails.py osm S W N E`): many built pieces are unnamed.
 6. **Separate trail from road.** Streets and sidewalks go in `roadSegments`, and `miles` counts trail only.
@@ -13,6 +13,15 @@
 9. **Show the user.** `tools/trails.py review ID proposed.json` builds the before/after map. Give a recommendation and change nothing until they decide.
 10. **Apply.** Keep `before`/`after` copies in `.scratch/<name>-YYYYMMDD/`, run `npm run check`, look at it in the app, update its row in `docs/trail-history.md` and anything still open in `docs/watchlist.md`, commit, push, then `sh tools/deploy.sh "ids"`.
 11. **Ask what it taught us.** A new kind of mistake gets a test in `tools/test_trails.py`, plus a check in `tools/trails.py` when a program can spot it. Only what a program can't check becomes a row below.
+
+## The Haiku helpers
+
+Tested 2026-12-30 on settled cases, with the answers written down first: all 3 known openings found in the saved sources, all 8 expected items found in one newsletter, 2 of 4 web pages read (TrailLink refused both of its pages), and all 22 quotes checked were exact. In a second try it gave a detail of Enfield, CT's plan to Marblehead, because the newsletter's two columns run together; its instructions now warn about that. So:
+
+- A quote that would change the map or close a question is checked at its source first.
+- An exact quote can still be tied to the wrong trail. Read the text around it, above all in newsletters.
+- "Nothing found" is not proof. Look at the list of patterns searched, and run the search again if a name or town is missing.
+- If a helper misses something, add it to the lessons below and fix its file in `.claude/agents/`.
 
 ## Lessons, and what guards against each
 

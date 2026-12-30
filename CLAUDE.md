@@ -22,6 +22,7 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 - `sources/` (never in git) — saved newsletters, digests and grant lists, one folder per source
 - `.scratch/` (never in git) — working files, before/after copies, NAS backups
 - `tools/` — see below
+- `.claude/agents/` — the two read-only Haiku helpers
 
 ## Tools
 
@@ -72,4 +73,5 @@ All but `deploy.sh` leave trail data, the app and the NAS alone. Accepted findin
 - The GitHub repository is public. No LAN address, tailnet name, personal emails or keys in it. `claude-archive/` stays private.
 - Use plain `git push` (a hook watches for it), and check builds with `gh` or the Docker Hub API, not a browser.
 - `ssh yam@ugreen.local` reaches the NAS; `scp` doesn't work there, so use `tar` over `ssh`. Never ask for the sudo password.
+- **Use the Haiku helpers without asking** (standing approval, 2026-12-30): `trail-source-search` for saved sources, `trail-page-reader` for web pages. They only gather quotes. Trail decisions, map lines, edits and deploys stay with the main session, which reads the source itself before anything changes the map or closes a watchlist row.
 - Be gentle with OpenStreetMap, Overpass and TrailLink: space requests out and don't retry in a loop.
