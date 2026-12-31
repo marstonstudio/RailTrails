@@ -2,7 +2,7 @@
 
 ## Checklist for reviewing or adding a trail
 
-1. **Compare first.** `python3 -I tools/trails.py nas` must show no unexpected differences. Otherwise agree with the user which side is right.
+1. **Compare first, and read what we know.** `python3 -I tools/trails.py notes ID` prints the trail's entry, line, history and open questions; it also takes a place name. `python3 -I tools/trails.py nas` must show no unexpected differences. Otherwise agree with the user which side is right.
 2. **Search every saved source** for the trail's name and its towns: give the `trail-source-search` helper the names and towns, or run `.venv/bin/python -I tools/trails.py sources "Name|Town"`.
 3. **Built or planned?** Find the group, town or state page (`trail-page-reader` can read it; TrailLink refuses it, so use the browser). Funded, designed or proposed path goes on the watchlist, not the map.
 4. **Surface.** Paved or gravel that suits a hybrid bike. Not ballast, loose sand, ATV or mountain-bike trail.
@@ -42,8 +42,6 @@ Tested 2026-12-30 on settled cases, with the answers written down first: all 3 k
 | Saved news reported an opening that never reached the map | `n61` Natick, `n107` to Morrissey Blvd | Every opening gets an outcome; `trails.py missing` |
 | Surface label was wrong | `n27` said Gravel, paved end to end | `trails.py surface` |
 | A narrow news search missed an opening | `n15`, Dec 2024 | Step 2 searches everything |
-
-Moved word for word from CLAUDE.md on 2026-12-25, so "above" and "below" may point to another file in `docs/`. If this file and CLAUDE.md disagree, CLAUDE.md wins.
 
 ## Processing lead sources and trail changes
 

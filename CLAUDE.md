@@ -9,9 +9,11 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 | Read this | Before |
 |---|---|
 | `docs/trail-reviews.md` | Reviewing, adding or changing a trail, or processing news. Has the checklist and past mistakes |
-| `docs/watchlist.md` | Anything about a trail's status: what waits for the user's decision, open questions with dates |
-| `docs/trail-history.md` | Changing a trail: what was decided before, and why |
-| `docs/trail-data.md` | Working on trail entries, map lines, parking, OSM/TrailLink/state map sources |
+| `docs/watchlist.md` | The status of trails in general: what waits for the user's decision, open questions with dates |
+| `docs/trail-history.md` | Changing a trail: what was decided, and why. Too long to read whole, so use `trails.py notes ID` |
+| `docs/trail-entries.md` | Editing trail entries or parking, or how trails show in the app |
+| `docs/map-lines.md` | Changing, sending or fixing a map line |
+| `docs/trail-sources.md` | Getting a path or news from OSM, TrailLink, state maps, newsletters or grants |
 | `docs/app.md` | Changing app code: ride import, API, offline maps, Ride Mode |
 | `docs/operations.md` | Deploying, HTTPS/Tailscale, setting up a Mac |
 
@@ -29,6 +31,7 @@ Single-page web app for tracking bicycle rides on rail trails. Garmin `.fit` fil
 | Command | Does |
 |---|---|
 | `npm run check` | Tests the tools, then checks every trail for known kinds of mistake |
+| `python3 -I tools/trails.py notes ID` | **Start here for one trail**: its entry, line, history and open questions. Also takes a place name |
 | `python3 -I tools/trails.py nas` | Compares trail lines on this Mac and the NAS |
 | `.venv/bin/python -I tools/trails.py sources "regex"` | Searches every saved source and `docs/` |
 | `python3 -I tools/trails.py osm S W N E` | Lists mapped paths and parking in a small box |

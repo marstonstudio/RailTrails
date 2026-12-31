@@ -9,6 +9,7 @@
   python3 -I tools/trails.py untracked DIR [--fetch] find mapped paths that no trail covers
   python3 -I tools/trails.py missing DIR             find mapped pieces of our own trails that our lines lack
   python3 -I tools/trails.py due [YYYY-MM-DD]        list watchlist rows to recheck and decisions still waiting
+  python3 -I tools/trails.py notes ID [ID...]        everything the notes say about one trail (or a place name)
 """
 import argparse, collections, datetime, glob, json, math, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -507,6 +508,67 @@ def cmd_due(a):
     return 1 if bad else 0
 
 
+def mentions(text, key):
+    """True if `text` names the trail id, also inside a range like `n98`–`n105`, or contains the place name."""
+    if not re.fullmatch(r'n\d+', key):
+        return key.lower() in text.lower()
+    n = int(key[1:])
+    ranges = re.findall(r'\bn(\d+)`?\s*[–-]\s*`?n(\d+)\b', text)
+    return bool(re.search(rf'\b{key}\b', text)) or any(int(a) <= n <= int(b) for a, b in ranges)
+
+
+def notes_for(text, key):
+    """(rows and lines about the trail, in full; labels of table rows that only mention it in passing)."""
+    full, passing = [], []
+    for line in text.split('\n'):
+        if not mentions(line, key):
+            continue
+        cells = [c.strip() for c in line.strip().strip('|').split(' | ')]
+        about = cells[1] if len(cells) > 1 and re.match(r'20\d\d-|on hold', cells[0]) else cells[0]   # the watchlist puts a date first
+        if not line.startswith('| '):
+            full.append(line.strip().removeprefix('- '))
+        elif mentions(about, key):
+            full.append(' | '.join(cells))
+        else:
+            passing.append(about[:90])
+    return full, passing
+
+
+def cmd_notes(a):
+    entries, _ = load_entries()
+    geometry, by_id, code = load_geometry(), {e['id']: e for e in entries}, 0
+    with open(os.path.join(ROOT, 'tools', 'known-exceptions.json'), encoding='utf-8') as f:
+        exceptions = json.dumps(json.load(f), indent=0, ensure_ascii=False).split('\n')
+    for key in a.ids:
+        e, found = by_id.get(key), False
+        print(f'=== {key}')
+        if e:
+            found, g = True, geometry.get(key, {})
+            print(f"APP  {e['name']} ({e['state']}) {e['miles']} mi, {e['surface']}, {e['distMi']} mi away, {e['lat']},{e['lng']}")
+            print(f"     {e['desc']}\n     {e['url']}   osmNames: {', '.join(e.get('osmNames', [])) or 'none'}")
+            for lot in e.get('parking', []):
+                print(f"     P {lot['name']} {lot['lat']},{lot['lng']}")
+            print(f"LINE {unique_miles(g.get('segments', [])):.1f} mi in {len(g.get('segments', []))} pieces, {unique_miles(g.get('roadSegments') or []):.1f} mi on road" if g else 'LINE none')
+        for name in ['CLAUDE.md'] + sorted(glob.glob('docs/*.md', root_dir=ROOT)):
+            with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+                full, passing = notes_for(f.read(), key)
+            if full or passing:
+                found = True
+                print(f'\n{name}')
+                for x in full:
+                    long = len(x) > 700 and 'trail-history' not in name
+                    print(f"- {x[:400]}… (long: read it in the file)" if long else f'- {x}')
+                if passing:
+                    print(f"  also mentioned under: {'; '.join(passing)}")
+        for x in exceptions:
+            if mentions(x, key):
+                print(f'\nknown-exceptions.json: {x.rstrip(",")}')
+        if not found:
+            print('nothing found')
+            code = 1
+    return code
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(required=True)
@@ -527,6 +589,7 @@ def main(argv=None):
     s = cmd('missing', cmd_missing); s.add_argument('dir')
     s = cmd('surface', cmd_surface); s.add_argument('dir')
     s = cmd('due', cmd_due); s.add_argument('today', nargs='?')
+    s = cmd('notes', cmd_notes); s.add_argument('ids', nargs='+')
     a = p.parse_args(argv)
     return a.fn(a)
 

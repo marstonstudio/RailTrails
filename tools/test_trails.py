@@ -78,6 +78,22 @@ class Watchlist(unittest.TestCase):
         self.assertEqual(t.due_rows(rows, '2000-01-01'), ([], []))
 
 
+class Notes(unittest.TestCase):
+    """One trail's notes, without reading whole files. Missing a row here would hide an earlier decision."""
+    TEXT = """| `n1` North | Kept. | 2026 |
+| Parking pins | Moved `n1` and `n12`. | 2026 |
+| 2027-06-15 | `n3` / `n1` | Open? |
+| 2027-06-15 | Ware River | Sand |
+Rows `n10`–`n20` were split."""
+
+    def test_rows_about_the_trail(self):
+        full, passing = t.notes_for(self.TEXT, 'n1')
+        self.assertEqual((len(full), passing), (2, ['Parking pins']))
+    def test_id_is_whole(self): self.assertEqual(t.notes_for('| `n12` X | y |', 'n1'), ([], []))
+    def test_id_inside_a_range(self): self.assertEqual(t.notes_for(self.TEXT, 'n15')[0], ['Rows `n10`–`n20` were split.'])
+    def test_place_name(self): self.assertEqual(len(t.notes_for(self.TEXT, 'ware river')[0]), 1)
+
+
 class Surface(unittest.TestCase):
     """n27 was labelled Gravel for months although it is paved end to end."""
     LINE = [[42.0, -71.0], [42.02, -71.0]]

@@ -45,6 +45,7 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2027-06-15 | Parking pins | Unnamed lots to confirm: `n105` `n15` `n73` `n33` `n37` `n100` `n125` `n131` `n132`. `n133`: exact spots of the Barber Hill Rd, Railroad Ave and Main St lots. `n134`: is the Town Hall lot (2 Liberty Way) open to riders? No lot found: `n09` `n17` `n95` |
 | 2027-12-15 | `n133` / `n27` Coventry, RI | Trestle Trail, state line to Summit: dirt and sand. Paving is conceptual (about $10.75M, no date): scheduled or built? |
 | 2027-12-15 | Ware River Rail Trail, Barre north | 21 mi mapped, not tracked: deep sand, loose rock, ATVs. Any resurfacing? |
+| 2027-06-15 | Early leads | Go through the list below: anything built or under construction? |
 | 2027-06-15 | Whole ~100 mi area | Twice-yearly `untracked --fetch`, then `missing`; again in December |
 | 2027-10-31 | `n114` Ammonoosuc | About 2.3 mi, Oxbow Drive to Wing Road, due Oct 2027; Bath–Lisbon resurfacing (page watched) |
 | 2027-11-30 | `n93` Twin Cities | Phase 2, about 3 years from November 2024 |
@@ -68,3 +69,34 @@ Openings and gaps that may change the map. A row stays, and is repeated in every
 | 2029-01-15 | Southampton Greenway | 3.9 mi, construction 2029 |
 | 2029-01-15 | Swampscott Rail Trail | Construction 2029–30 |
 | on hold | `n101` Rutland–Holden | Review deferred by the user 2026-12-07; do not change without asking |
+
+## Early leads
+
+Paths seen in newsletters and grant lists that we don't track. **Status is as reported at the date given, not checked since**, except where it says otherwise. Checked together once a year; one that gets close moves up to its own row.
+
+| Lead | Where | Last known |
+|---|---|---|
+| Beebe Spur Rail Trail | Newport and Derby, VT | In use (Apr 2026 news), groomed for skiing in winter. Not in our list; length, surface and distance not checked |
+| Panther Trail | Marlborough, MA | 26.2 mi, opened Oct 2022, joins `n03`. Not known how much is street or woodland path |
+| Mystic Highlands Greenway | Malden, Melrose, Stoneham | Described as 10 mi; signs funded for about 5 mi, 2023. Share on streets unknown |
+| Western Greenway link | Waltham, MA | Through the Lyman Estate toward `n99`, funded 2023. Likely a footpath |
+| Upper Charles, Ashland | Ashland, MA | Trolley Brook, 0.5 mi of a planned 7: design 2020; land bought 2024. Would extend `n11` |
+| Ashuwillticook, Lime Street | Adams, MA | Trailhead funded 2024; next part of `n50` planned for 2028 |
+| Woburn Rail Trail | Woburn, MA | 2.4 mi, design funded 2023 |
+| Blessing of the Bay Greenway | Somerville, MA | Construction funded 2024 and 2025. Length not given |
+| Spot Pond Brook Greenway | Malden, Melrose | Final design 2023 |
+| Mystic Valley Parkway Path | Medford, Winchester | 2 mi, design 2023 |
+| Northern Scenic Greenway | Westport to New Bedford | 9.8 mi, design funded 2025 |
+| Boston–Worcester Airline Trail | Westborough and west | 12 mi planned; first part opened Sept 2024; next 1.3 mi only studied, 2026 |
+| Rabbit Run Rail Trail | Athol, New Salem | Studied 2022; first part in design |
+| Narrow Gauge Trail | Revere (not `n118`, Bedford) | 2 mi, design 2026 |
+| Townline Trail, Dorchester Greenway, Charles Headwaters | Malden–Revere; Boston; Bellingham–Mendon | Studies only, 2023 to 2026 |
+| Franklin end of the Southern New England Trunkline | Franklin, MA | Rail line bought from CSX, Nov 2025. Could extend `n15` |
+| New Haven Shoreline Greenway | New Haven east | Not enough built when last looked at, 2026 |
+| Enfield rail-with-trail | Enfield, CT | Idea revived, 2026 |
+| Hoot, Toot and Whistle Trail | Wilmington, VT | New section and parking planned, Sept 2024 |
+| Manchester Rail Trail | Manchester, VT | Given to the town, Feb 2024 |
+| Concord rail corridor | Concord, NH | City voted to buy 5.75 mi from CSX, Aug 2025 |
+| Lawrence–Manchester corridor | Southern NH | 1.5 mi and a bridge under way, due summer 2028 |
+| Brattleboro–Hinsdale bridges | VT, NH, MA border | One river bridge reopened Dec 2024; trail use being planned, Apr 2026 |
+| Northern Rail Trail, Andover | Andover, NH | Blocked by concrete barriers in May 2026, settlement reported July 2026: clear? |

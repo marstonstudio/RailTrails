@@ -71,14 +71,14 @@ The matching loop checks `[t.name, ...(t.osmNames || [])]` for each trail.
 | `DELETE` | `/api/rides` | Resets rides to empty array (backed up first) |
 | `POST` | `/api/fits/:key` | Stores a raw FIT file binary under `<data-dir>/fits/<key>.fit` (see FIT storage below) |
 | `GET` | `/api/fits/:key` | Retrieves a previously stored FIT file |
-| `GET` | `/api/trail-geometry` | Bulk-loads all cached trail line geometry as `{ [trailId]: segments }` (see Trail geometry cache below) |
+| `GET` | `/api/trail-geometry` | Bulk-loads all cached trail line geometry as `{ [trailId]: segments }` (see `map-lines.md`) |
 | `POST` | `/api/trail-geometry/:id` | Caches one trail's fetched line geometry under `<data-dir>/trail-geometry/<id>.json` |
 | `GET` | `/api/ride-notes` | Voice-note metadata array |
 | `PUT` / `DELETE` | `/api/ride-notes/:id` | Add/replace or remove one note (the server enforces the 10-note cap and removes audio) |
 | `POST` / `GET` | `/api/ride-notes-audio/:key` | One note's raw audio |
 | `GET` | `/api/ignored-trails` | Returns the array of trail ids the user has marked "ignored" (excluded from the fetch queue forever) |
 | `POST` | `/api/ignored-trails` | Saves the full ignored-ids array (body: JSON array), mirrors the `rides.json` full-overwrite pattern |
-| `GET` | `/api/trail-fetch-failures` | Returns `{ [trailId]: { count, lastFailedAt } }` — persisted not-found retry counts (see "Not-found retry cap" below) |
+| `GET` | `/api/trail-fetch-failures` | Returns `{ [trailId]: { count, lastFailedAt } }` — persisted not-found retry counts (see `map-lines.md`) |
 | `POST` | `/api/trail-fetch-failures` | Saves the full failure-counts object (body: JSON object), full overwrite |
 | `GET` | `*` | Catch-all → serves `index.html` (see dev-vs-prod note below) |
 
@@ -145,7 +145,7 @@ A 🧭 compass badge (top-left, `#ride-compass`) shows a needle that rotates the
 
 **Self-healing GPS updates**: `onRidePosition()` wraps its whole body in try/catch — `watchPosition` keeps firing regardless of what a single callback does (only `clearWatch()` stops it), but before this an uncaught exception partway through (e.g. a malformed fix, or any transient Leaflet/DOM error) would silently skip `renderRideStatus()` and everything after it *on every future fix too*, since nothing resets whatever put it in that state — this would look exactly like "the map just stopped updating" with no visible error. A nested try/catch specifically around the GPS marker/circle creation also tears down and nulls out both layers on failure, so a half-created pair (marker made, circle failed) can't keep throwing on every subsequent fix — the next fix just recreates both cleanly.
 
-**`map.on('moveend', ...)` (the "On Map" Nearby filter's live re-filter, see above) checks `rideModeActive` and bails immediately if true.** Ride Mode's own `panTo()`/`setView()` calls fire `moveend` on every GPS fix — without this guard, a rider who had the Nearby tab open before starting a ride (the default landing tab on iOS) would get a full 113-trail bounds-filter-plus-proximity-resort re-render on *every single fix for the entire ride*, since `panel-nearby` can still carry its `active` class from before Ride Mode started even though the sidebar itself is hidden. This was a real, previously-unnoticed source of accumulating per-fix work over a long ride — a plausible explanation for Ride Mode behavior (like the heading-up rotation) degrading over the course of a long ride even though the underlying per-fix logic was otherwise fine.
+**`map.on('moveend', ...)` (the "On Map" Nearby filter's live re-filter, see `trail-entries.md`) checks `rideModeActive` and bails immediately if true.** Ride Mode's own `panTo()`/`setView()` calls fire `moveend` on every GPS fix — without this guard, a rider who had the Nearby tab open before starting a ride (the default landing tab on iOS) would get a full 113-trail bounds-filter-plus-proximity-resort re-render on *every single fix for the entire ride*, since `panel-nearby` can still carry its `active` class from before Ride Mode started even though the sidebar itself is hidden. This was a real, previously-unnoticed source of accumulating per-fix work over a long ride — a plausible explanation for Ride Mode behavior (like the heading-up rotation) degrading over the course of a long ride even though the underlying per-fix logic was otherwise fine.
 
 **Not covered / left for later**: no route-deviation warning, no auto-start/stop tied to actual movement.
 

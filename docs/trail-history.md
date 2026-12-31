@@ -6,7 +6,7 @@ Moved from the watchlist on 2026-12-25, so "to watch" notes below may be out of 
 
 ## Reviews and findings
 
-Unbuilt or unconfirmed path should not be added to geometry (see the `n100` Hudson–Berlin lesson above).
+Unbuilt or unconfirmed path should not be added to a line (see `n100` under "How the lines were first made", at the end).
 
 | Item | What to look for | Last checked |
 |---|---|---|
@@ -89,3 +89,19 @@ Unbuilt or unconfirmed path should not be added to geometry (see the `n100` Huds
 Reviewed 2026-12-25, nothing to watch: `n03`, `n50`, `n54` (listed lengths corrected), `n57`, `n32` (stray points removed). Every `distMi` but `n101`'s was recalculated. Pre-edit files: `.scratch/open28-20261225/`.
 
 Checked 2026-12-25 from the East Coast Greenway's 2026 roundup (greenway.org), all already on the map: `n48` State Street, New Haven; `n32` Close the Gap; `n30` Hampton section. The two rebuilt East Bay Bike Path bridges (`n28`) reopened 2026-04-06; its line follows them to within 13 ft, no change.
+
+## How the lines were first made, and what went wrong
+
+Shortened on 2026-12-30 from the old `docs/trail-data.md`. The full text is in git: `git show bd5fa55:docs/trail-data.md`. The rules that came out of it are in `map-lines.md` and `trail-sources.md`.
+
+- **NAS overwritten, 2026-08-30.** A ride import replaced 16 lines on the NAS with raw OSM results. Found on 2026-11-20, when 18 of 119 trails differed; the Mac was right for 17 and `n110` was a merge of both. Cause found and fixed 2026-12-24. An earlier case, August 2026: `n106` had 3491 points on the Mac and 160 on the NAS.
+- **Lines in git, 2026.** They were once committed in `trail-geometry-seed/` and built into the image. Reverted: lines go straight to each side.
+- **Live fetching removed.** The app once fetched lines in the background, with a "Queue" tab to manage it. Removed once nearly every trail had a stored line.
+- **`n109` Wompatuck, August 2026.** First drawn on named campground service roads, over 700 m from a real ride. Redrawn from unnamed cycleways in the park, checked against the ride. `n96` stays separate.
+- **`n101` Rutland–Holden, August 2026.** First trail split into trail and road, from the user's ride and photos matched to the track by time, and the Wachusett Greenways paper map: Princeton St, and Mill St to Quinapoxet, are on road.
+- **`n98`–`n105` and `n49`, August 2026.** Redrawn from the Mass Central group's route, OSM, MassTrailTracker and the older lines, checked against each other. Stray pieces turned out to belong to the next trail: part of `n99` was `n98`, part of `n102` was `n103`. The user's report of a newly opened Sudbury stretch was confirmed by MassTrailTracker before OSM had it.
+- **`n100` west of Hudson, 2026-08-30.** About 3 mi toward Berlin was removed after the user found "no visible path, it's just road". Those ways were real in OSM but named "Assabet River Rail Trail"; the state had funded only 25% design. The line stops at the Wilkins St lot; Priest St is 0.7 mi further west, along `n03`.
+- **`n115` Coastal Trails, 2026-08-14.** Five short trails joined: Amesbury Riverwalk, Garrison, Gloria Braunhardt, Ghost Trail and Old Eastern Marsh. The Marsh and Ghost Trails meet at Lions Park; the others needed road links of about 0.5 mi. `n65` was left on its own.
+- **`n24` / `n34` Cheshire, November 2026.** Each had held the whole corridor, about 42 mi; split at Keene.
+- **Center points, 2026-12-24.** 52 points more than 0.5 mi off their line were moved, and 19 distances corrected.
+- **Bridge names, 2026-08.** The Baker Avenue bridge over the Assabet in Concord (grants 2020 to 2024, unbuilt in late 2025) is not the Bruce Freeman bridge the user rode, open since 2019. `n01` needs no change. The Linden Street bridge in Waltham (`n99`) is open and on the map.
